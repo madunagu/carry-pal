@@ -5,12 +5,17 @@ import '../models/parcel.dart';
 import '../models/route.dart';
 import '../data/mock_data.dart';
 import '../widgets/parcel_card.dart';
+import '../widgets/profile_image.dart';
+import '../services/auth_service.dart';
 import 'parcel_booking_screen.dart';
 import 'parcel_details_screen.dart';
 import 'route_preview_screen.dart';
 import 'profile_screen.dart';
 import 'driver_live_map_screen.dart';
 import 'pickup_timeline_screen.dart';
+import 'notifications_screen.dart';
+import 'history_screen.dart';
+import 'login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final UserType userType;
@@ -23,6 +28,30 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  final TextEditingController _searchController = TextEditingController();
+  User? _currentUser;
+  bool _isLoggedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAuthStatus();
+  }
+
+  Future<void> _checkAuthStatus() async {
+    final isLoggedIn = await AuthService.isLoggedIn();
+    final user = await AuthService.getCurrentUser();
+    setState(() {
+      _isLoggedIn = isLoggedIn;
+      _currentUser = user;
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +65,92 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.notifications_outlined),
             onPressed: () {
-              // Handle notifications
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationsScreen(),
+                ),
+              );
             },
           ),
+          // Profile/Login Button
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: _isLoggedIn && _currentUser != null
+                ? GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ProfileScreen(
+                            user: _currentUser,
+                            balance: 125.50, // Mock balance
+                          ),
+                        ),
+                      ).then((_) => _checkAuthStatus());
+                    },
+                    child: Row(
+                      children: [
+                        ProfileImage(
+                          imageUrl: _currentUser!.avatarUrl,
+                          name: _currentUser!.name,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _currentUser!.name.split(' ').first,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  )
+                : TextButton.icon(
+                    onPressed: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const LoginScreen(),
+                        ),
+                      );
+                      _checkAuthStatus();
+                    },
+                    icon: const Icon(Icons.login, size: 18),
+                    label: const Text('Login'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppTheme.primaryGreen,
+                    ),
+                  ),
+          ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(60),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'Search parcels, addresses...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          setState(() {
+                            _searchController.clear();
+                          });
+                        },
+                      )
+                    : null,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                filled: true,
+                fillColor: AppTheme.surface,
+              ),
+              onChanged: (value) => setState(() {}),
+            ),
+          ),
+        ),
       ),
       body: _selectedIndex == 0
           ? _buildHomeContent(isCustomer, isDriver)
@@ -437,26 +548,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHistoryContent(bool isCustomer, bool isDriver) {
     if (isCustomer) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.history, size: 64, color: AppTheme.textSecondary),
-            const SizedBox(height: 16),
-            Text(
-              'Delivery History',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Your past deliveries will appear here',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textSecondary,
-                  ),
-            ),
-          ],
-        ),
-      );
+      return const HistoryScreen();
     } else {
       // Driver: Show pickup timeline
       final activeRoute = MockData.mockRoutes.firstWhere(

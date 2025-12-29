@@ -15,14 +15,11 @@ migrate_working_dir/
 *.ipr
 *.iws
 .idea/
-.vscode/
 
 # The .vscode folder contains launch configuration and tasks you configure in
 # VS Code which you may wish to be included in version control, so this line
 # is commented out by default.
 #.vscode/
-concept.draft.md
-
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -30,6 +27,7 @@ concept.draft.md
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
 /build/
@@ -44,3 +42,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Environment files - DO NOT COMMIT
+.env
+
+# Keep .env.example for reference
+!.env.example

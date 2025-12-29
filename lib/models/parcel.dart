@@ -1,5 +1,6 @@
 class Parcel {
   final String id;
+  final String trackingId;
   final String senderName;
   final String recipientName;
   final String recipientAddress;
@@ -15,9 +16,14 @@ class Parcel {
   final DateTime createdAt;
   final double? cost;
   final double? batchSavings;
+  final String? driverId;
+  final String? driverName;
+  final String? driverPhone;
+  final String? driverImageUrl;
 
   Parcel({
     required this.id,
+    required this.trackingId,
     required this.senderName,
     required this.recipientName,
     required this.recipientAddress,
@@ -33,6 +39,10 @@ class Parcel {
     required this.createdAt,
     this.cost,
     this.batchSavings,
+    this.driverId,
+    this.driverName,
+    this.driverPhone,
+    this.driverImageUrl,
   });
 }
 

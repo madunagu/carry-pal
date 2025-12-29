@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../models/parcel.dart';
 import '../widgets/modern_button.dart';
-import 'location_picker_screen.dart';
+import 'address_selection_screen.dart';
 import 'payment_screen.dart';
 
 class ParcelBookingScreen extends StatefulWidget {
@@ -23,7 +23,9 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
   DeliveryType _deliveryType = DeliveryType.standard;
   bool _isUrgent = false;
   bool _showBatchingSuggestion = true;
-  Map<String, dynamic>? _selectedLocation;
+  bool _useMyDetails = false;
+  Map<String, dynamic>? _pickupLocation;
+  Map<String, dynamic>? _dropoffLocation;
   double _estimatedCost = 15.00;
   double _batchSavings = 0.0;
 
@@ -37,25 +39,6 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
     super.dispose();
   }
 
-  Future<void> _selectLocation() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => LocationPickerScreen(
-          initialLatitude: _selectedLocation?['latitude'],
-          initialLongitude: _selectedLocation?['longitude'],
-          initialAddress: _selectedLocation?['address'],
-        ),
-      ),
-    );
-
-    if (result != null) {
-      setState(() {
-        _selectedLocation = result;
-        _recipientAddressController.text = result['address'] ?? '';
-      });
-    }
-  }
 
   void _calculateCost() {
     double baseCost = 10.00;
@@ -100,14 +83,43 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
     });
   }
 
+  String _generateTrackingId() {
+    // Generate a unique tracking ID: CP + timestamp + random
+    final timestamp = DateTime.now().millisecondsSinceEpoch.toString().substring(7);
+    final random = (DateTime.now().microsecond % 1000).toString().padLeft(3, '0');
+    return 'CP$timestamp$random';
+  }
+
   void _proceedToPayment() {
     if (_formKey.currentState!.validate()) {
-      if (_selectedLocation == null) {
+      if (_dropoffLocation == null || _pickupLocation == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select a delivery location')),
+          const SnackBar(content: Text('Please select both pickup and dropoff locations')),
         );
         return;
       }
+
+      // Generate tracking ID
+      final trackingId = _generateTrackingId();
+
+      // Create mock parcel for payment
+      final mockParcel = Parcel(
+        id: 'P${DateTime.now().millisecondsSinceEpoch}',
+        trackingId: trackingId,
+        senderName: _senderNameController.text,
+        recipientName: _recipientNameController.text,
+        recipientAddress: _dropoffLocation!['address'] ?? '',
+        recipientPhone: _recipientPhoneController.text,
+        size: _selectedSize,
+        status: ParcelStatus.pending,
+        isUrgent: _isUrgent,
+        deliveryType: _deliveryType,
+        latitude: _dropoffLocation!['lat'],
+        longitude: _dropoffLocation!['lng'],
+        createdAt: DateTime.now(),
+        cost: _estimatedCost,
+        batchSavings: _batchSavings > 0 ? _batchSavings : null,
+      );
 
       // Check if user is logged in, if not, show login
       // For now, proceed to payment (lazy login)
@@ -115,9 +127,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
         context,
         MaterialPageRoute(
           builder: (context) => PaymentScreen(
-            parcels: [
-              // Create mock parcel for payment
-            ],
+            parcels: [mockParcel],
             totalAmount: _estimatedCost - _batchSavings,
             batchSavings: _batchSavings,
             requiresLogin: true,
@@ -192,6 +202,27 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                     ],
                   ),
                 ),
+              // Use My Details Switch
+              Card(
+                child: SwitchListTile(
+                  title: const Text('Use My Details for Sender'),
+                  subtitle: const Text('Auto-fill sender information from profile'),
+                  value: _useMyDetails,
+                  onChanged: (value) {
+                    setState(() {
+                      _useMyDetails = value;
+                      if (value) {
+                        // Auto-fill from user profile (mock data)
+                        _senderNameController.text = 'John Doe';
+                      } else {
+                        _senderNameController.clear();
+                      }
+                    });
+                  },
+                  activeColor: AppTheme.primaryGreen,
+                ),
+              ),
+              const SizedBox(height: 16),
               // Sender Info
               TextFormField(
                 controller: _senderNameController,
@@ -199,6 +230,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                   labelText: 'Your Name',
                   prefixIcon: Icon(Icons.person_outlined),
                 ),
+                enabled: !_useMyDetails,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter sender name';
@@ -222,27 +254,57 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 },
               ),
               const SizedBox(height: 16),
-              // Location Selection with Map
-              TextFormField(
-                controller: _recipientAddressController,
-                readOnly: true,
-                decoration: InputDecoration(
-                  labelText: 'Delivery Address',
-                  prefixIcon: const Icon(Icons.location_on_outlined),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.map),
-                    onPressed: _selectLocation,
-                  ),
-                  hintText: 'Tap to select on map',
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please select delivery address';
+              // Address Selection Button
+              ModernButton(
+                label: 'Select Pickup & Dropoff Addresses',
+                onPressed: () async {
+                  final result = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddressSelectionScreen(
+                        pickupAddress: _pickupLocation?['address'],
+                        pickupLat: _pickupLocation?['lat'],
+                        pickupLng: _pickupLocation?['lng'],
+                        dropoffAddress: _dropoffLocation?['address'],
+                        dropoffLat: _dropoffLocation?['lat'],
+                        dropoffLng: _dropoffLocation?['lng'],
+                      ),
+                    ),
+                  );
+                  
+                  if (result != null) {
+                    setState(() {
+                      _pickupLocation = result['pickup'];
+                      _dropoffLocation = result['dropoff'];
+                      _recipientAddressController.text = result['dropoff']['address'];
+                    });
                   }
-                  return null;
                 },
-                onTap: _selectLocation,
+                icon: Icons.map,
+                type: ButtonType.outline,
+                width: double.infinity,
               ),
+              const SizedBox(height: 16),
+              // Display selected addresses
+              if (_pickupLocation != null || _dropoffLocation != null) ...[
+                if (_pickupLocation != null)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.location_on, color: AppTheme.primaryGreen),
+                      title: const Text('Pickup Address'),
+                      subtitle: Text(_pickupLocation!['address'] ?? ''),
+                    ),
+                  ),
+                if (_dropoffLocation != null)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.location_on, color: AppTheme.error),
+                      title: const Text('Dropoff Address'),
+                      subtitle: Text(_dropoffLocation!['address'] ?? ''),
+                    ),
+                  ),
+                const SizedBox(height: 16),
+              ],
               const SizedBox(height: 16),
               TextFormField(
                 controller: _recipientPhoneController,

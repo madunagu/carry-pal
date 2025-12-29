@@ -7,6 +7,7 @@ class MockData {
   static final List<Parcel> mockParcels = [
     Parcel(
       id: 'P001',
+      trackingId: 'CP123456789',
       senderName: 'John Doe',
       recipientName: 'Jane Smith',
       recipientAddress: '123 Main St, City',
@@ -21,9 +22,13 @@ class MockData {
       createdAt: DateTime.now().subtract(const Duration(hours: 2)),
       cost: 15.00,
       batchSavings: 5.00,
+      driverId: 'D001',
+      driverName: 'Mike Driver',
+      driverPhone: '+1234567899',
     ),
     Parcel(
       id: 'P002',
+      trackingId: 'CP123456790',
       senderName: 'Alice Johnson',
       recipientName: 'Bob Williams',
       recipientAddress: '456 Oak Ave, City',
@@ -39,6 +44,7 @@ class MockData {
     ),
     Parcel(
       id: 'P003',
+      trackingId: 'CP123456791',
       senderName: 'Charlie Brown',
       recipientName: 'Diana Prince',
       recipientAddress: '789 Pine Rd, City',
@@ -53,9 +59,14 @@ class MockData {
       createdAt: DateTime.now().subtract(const Duration(hours: 1)),
       cost: 25.00,
       batchSavings: 8.00,
+      driverId: 'D001',
+      driverName: 'Mike Driver',
+      driverPhone: '+1234567899',
+      driverImageUrl: null,
     ),
     Parcel(
       id: 'P004',
+      trackingId: 'CP123456792',
       senderName: 'Emma Watson',
       recipientName: 'Frank Miller',
       recipientAddress: '321 Elm St, City',
@@ -70,6 +81,10 @@ class MockData {
       createdAt: DateTime.now().subtract(const Duration(hours: 3)),
       cost: 18.00,
       batchSavings: 6.00,
+      driverId: 'D002',
+      driverName: 'Sarah Driver',
+      driverPhone: '+1234567898',
+      driverImageUrl: null,
     ),
   ];
 

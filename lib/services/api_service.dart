@@ -4,14 +4,15 @@ import '../models/parcel.dart';
 import '../models/route.dart';
 import '../models/batch.dart';
 import '../models/user.dart';
+import '../config/app_config.dart';
 
 /// Highly configurable network service for API integration
 /// Supports multiple authentication methods and customizable endpoints
 class ApiService {
   // Configuration - easily swap endpoints and auth methods
-  static String baseUrl = 'https://api.carrypall.com/v1'; // Replace with your API
-  static String? apiKey; // Optional API key
-  static String? authToken; // Optional Bearer token
+  static String get baseUrl => AppConfig.apiBaseUrl;
+  static String? get apiKey => AppConfig.apiKey.isEmpty ? null : AppConfig.apiKey;
+  static String? get authToken => AppConfig.authToken;
   static Map<String, String>? customHeaders; // Custom headers
 
   /// Get default headers with optional authentication

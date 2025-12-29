@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../theme/app_theme.dart';
 import '../models/user.dart';
+import '../config/app_config.dart';
+import '../services/auth_service.dart';
+import '../widgets/modern_button.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -23,19 +27,32 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       // Mock login - determine user type
       final userType = _emailController.text.contains('driver')
           ? UserType.driver
           : UserType.customer;
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => HomeScreen(userType: userType),
-        ),
+      // Create user and save to auth service
+      final user = User(
+        id: 'U${DateTime.now().millisecondsSinceEpoch}',
+        name: _emailController.text.split('@')[0],
+        email: _emailController.text,
+        phone: _phoneController.text.isNotEmpty ? _phoneController.text : null,
+        type: userType,
       );
+
+      await AuthService.login(user);
+
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomeScreen(userType: userType),
+          ),
+        );
+      }
     }
   }
 
@@ -191,12 +208,85 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                   child: const Text('Forgot Password?'),
                 ),
+                const SizedBox(height: 24),
+                // Divider
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: AppTheme.border)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        'OR',
+                        style: TextStyle(color: AppTheme.textSecondary),
+                      ),
+                    ),
+                    Expanded(child: Divider(color: AppTheme.border)),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                // Google Sign In Button
+                ModernButton(
+                  label: 'Continue with Google',
+                  onPressed: _handleGoogleSignIn,
+                  icon: Icons.g_mobiledata,
+                  type: ButtonType.outline,
+                  width: double.infinity,
+                  backgroundColor: Colors.white,
+                  textColor: AppTheme.textPrimary,
+                ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    try {
+      final googleClientId = AppConfig.googleClientId;
+      
+      if (googleClientId == null || googleClientId.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Google Sign In not configured. Please add GOOGLE_CLIENT_ID to .env file'),
+          ),
+        );
+        return;
+      }
+
+      final GoogleSignIn googleSignIn = GoogleSignIn(
+        clientId: googleClientId,
+      );
+
+      final GoogleSignInAccount? account = await googleSignIn.signIn();
+      
+      if (account != null) {
+        // Successfully signed in - create user and save
+        final user = User(
+          id: account.id,
+          name: account.displayName ?? 'User',
+          email: account.email,
+          avatarUrl: account.photoUrl,
+          type: UserType.customer,
+        );
+
+        await AuthService.login(user);
+
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const HomeScreen(userType: UserType.customer),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Google Sign In failed: $e')),
+      );
+    }
   }
 }
 

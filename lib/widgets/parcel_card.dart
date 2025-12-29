@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/parcel.dart';
 import '../theme/app_theme.dart';
+import 'status_slider.dart';
 
 class ParcelCard extends StatelessWidget {
   final Parcel parcel;
@@ -51,6 +52,24 @@ class ParcelCard extends StatelessWidget {
                         Text(
                           'Parcel ${parcel.id}',
                           style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.qr_code,
+                              size: 14,
+                              color: AppTheme.textSecondary,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              parcel.trackingId,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    fontFamily: 'monospace',
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -163,6 +182,9 @@ class ParcelCard extends StatelessWidget {
                   ),
                 ),
               ],
+              // Status Slider
+              const SizedBox(height: 16),
+              StatusSlider(status: parcel.status),
             ],
           ),
         ),

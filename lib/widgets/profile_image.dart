@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 class ProfileImage extends StatelessWidget {
   final String? imageUrl;
+  final String? name;
   final String? initials;
   final double size;
   final Color? backgroundColor;
@@ -11,26 +13,53 @@ class ProfileImage extends StatelessWidget {
   const ProfileImage({
     super.key,
     this.imageUrl,
+    this.name,
     this.initials,
     this.size = 48,
     this.backgroundColor,
     this.onTap,
   });
 
+  String _getInitials() {
+    if (initials != null && initials!.isNotEmpty) {
+      return initials!.toUpperCase();
+    }
+    if (name != null && name!.isNotEmpty) {
+      List<String> parts = name!.split(' ');
+      if (parts.length >= 2) {
+        return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      } else if (parts.isNotEmpty) {
+        return parts[0][0].toUpperCase();
+      }
+    }
+    return '?';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isLocalFile = imageUrl != null && 
+        (imageUrl!.startsWith('/') || imageUrl!.startsWith('file://'));
+    
     Widget imageWidget;
 
     if (imageUrl != null && imageUrl!.isNotEmpty) {
       imageWidget = ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
-        child: Image.network(
-          imageUrl!,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
-        ),
+        child: isLocalFile
+            ? Image.file(
+                File(imageUrl!.replaceFirst('file://', '')),
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
+              )
+            : Image.network(
+                imageUrl!,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
+              ),
       );
     } else {
       imageWidget = _buildPlaceholder();
@@ -58,22 +87,16 @@ class ProfileImage extends StatelessWidget {
           width: 2,
         ),
       ),
-      child: initials != null && initials!.isNotEmpty
-          ? Center(
-              child: Text(
-                initials!.toUpperCase(),
-                style: TextStyle(
-                  color: AppTheme.primaryGreen,
-                  fontSize: size * 0.4,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            )
-          : Icon(
-              Icons.person,
-              size: size * 0.6,
-              color: AppTheme.primaryGreen,
-            ),
+      child: Center(
+        child: Text(
+          _getInitials(),
+          style: TextStyle(
+            color: AppTheme.primaryGreen,
+            fontSize: size * 0.4,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
     );
   }
 }
