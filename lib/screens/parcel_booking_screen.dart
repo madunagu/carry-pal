@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../models/parcel.dart';
+import '../widgets/modern_button.dart';
+import 'location_picker_screen.dart';
+import 'payment_screen.dart';
 
 class ParcelBookingScreen extends StatefulWidget {
   const ParcelBookingScreen({super.key});
@@ -15,9 +18,14 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
   final _recipientNameController = TextEditingController();
   final _recipientAddressController = TextEditingController();
   final _recipientPhoneController = TextEditingController();
+  final _commentsController = TextEditingController();
   ParcelSize _selectedSize = ParcelSize.medium;
+  DeliveryType _deliveryType = DeliveryType.standard;
   bool _isUrgent = false;
-  bool _showBatchingSuggestion = true; // Mock: would check if batching is possible
+  bool _showBatchingSuggestion = true;
+  Map<String, dynamic>? _selectedLocation;
+  double _estimatedCost = 15.00;
+  double _batchSavings = 0.0;
 
   @override
   void dispose() {
@@ -25,33 +33,104 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
     _recipientNameController.dispose();
     _recipientAddressController.dispose();
     _recipientPhoneController.dispose();
+    _commentsController.dispose();
     super.dispose();
   }
 
-  void _handleSubmit() {
+  Future<void> _selectLocation() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LocationPickerScreen(
+          initialLatitude: _selectedLocation?['latitude'],
+          initialLongitude: _selectedLocation?['longitude'],
+          initialAddress: _selectedLocation?['address'],
+        ),
+      ),
+    );
+
+    if (result != null) {
+      setState(() {
+        _selectedLocation = result;
+        _recipientAddressController.text = result['address'] ?? '';
+      });
+    }
+  }
+
+  void _calculateCost() {
+    double baseCost = 10.00;
+    
+    // Size-based pricing
+    switch (_selectedSize) {
+      case ParcelSize.small:
+        baseCost = 10.00;
+        break;
+      case ParcelSize.medium:
+        baseCost = 15.00;
+        break;
+      case ParcelSize.large:
+        baseCost = 25.00;
+        break;
+      case ParcelSize.xlarge:
+        baseCost = 40.00;
+        break;
+    }
+
+    // Delivery type multiplier
+    switch (_deliveryType) {
+      case DeliveryType.standard:
+        baseCost *= 1.0;
+        break;
+      case DeliveryType.express:
+        baseCost *= 1.5;
+        break;
+      case DeliveryType.priority:
+        baseCost *= 2.0;
+        break;
+    }
+
+    // Urgent fee
+    if (_isUrgent) {
+      baseCost += 10.00;
+    }
+
+    setState(() {
+      _estimatedCost = baseCost;
+      _batchSavings = _showBatchingSuggestion ? 5.00 : 0.0;
+    });
+  }
+
+  void _proceedToPayment() {
     if (_formKey.currentState!.validate()) {
-      // Show success dialog
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Parcel Booked!'),
-          content: Text(
-            _showBatchingSuggestion
-                ? 'Your parcel has been booked. We found a batch opportunity - you\'ll save \$5.00!'
-                : 'Your parcel has been booked successfully.',
+      if (_selectedLocation == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please select a delivery location')),
+        );
+        return;
+      }
+
+      // Check if user is logged in, if not, show login
+      // For now, proceed to payment (lazy login)
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PaymentScreen(
+            parcels: [
+              // Create mock parcel for payment
+            ],
+            totalAmount: _estimatedCost - _batchSavings,
+            batchSavings: _batchSavings,
+            requiresLogin: true,
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context); // Close dialog
-                Navigator.pop(context); // Go back
-              },
-              child: const Text('OK'),
-            ),
-          ],
         ),
       );
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _calculateCost();
   }
 
   @override
@@ -101,7 +180,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Save \$5.00 by batching with nearby parcels',
+                              'Save \$${_batchSavings.toStringAsFixed(2)} by batching with nearby parcels',
                               style: TextStyle(
                                 color: AppTheme.primaryBlue,
                                 fontSize: 12,
@@ -113,6 +192,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                     ],
                   ),
                 ),
+              // Sender Info
               TextFormField(
                 controller: _senderNameController,
                 decoration: const InputDecoration(
@@ -127,6 +207,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 },
               ),
               const SizedBox(height: 16),
+              // Recipient Info
               TextFormField(
                 controller: _recipientNameController,
                 decoration: const InputDecoration(
@@ -141,19 +222,26 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 },
               ),
               const SizedBox(height: 16),
+              // Location Selection with Map
               TextFormField(
                 controller: _recipientAddressController,
-                maxLines: 2,
-                decoration: const InputDecoration(
+                readOnly: true,
+                decoration: InputDecoration(
                   labelText: 'Delivery Address',
-                  prefixIcon: Icon(Icons.location_on_outlined),
+                  prefixIcon: const Icon(Icons.location_on_outlined),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.map),
+                    onPressed: _selectLocation,
+                  ),
+                  hintText: 'Tap to select on map',
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter delivery address';
+                    return 'Please select delivery address';
                   }
                   return null;
                 },
+                onTap: _selectLocation,
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -171,6 +259,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 },
               ),
               const SizedBox(height: 24),
+              // Parcel Size
               Text(
                 'Parcel Size',
                 style: Theme.of(context).textTheme.titleMedium,
@@ -196,23 +285,149 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 ],
               ),
               const SizedBox(height: 24),
+              // Delivery Type
+              Text(
+                'Delivery Type',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildDeliveryTypeOption(
+                      DeliveryType.standard,
+                      'Standard',
+                      Icons.local_shipping,
+                      'Regular delivery',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildDeliveryTypeOption(
+                      DeliveryType.express,
+                      'Express',
+                      Icons.flash_on,
+                      'Faster delivery',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildDeliveryTypeOption(
+                      DeliveryType.priority,
+                      'Priority',
+                      Icons.priority_high,
+                      'Urgent delivery',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
               // Urgent Toggle
               Card(
                 child: SwitchListTile(
-                  title: const Text('Urgent Delivery'),
-                  subtitle: const Text('Priority handling (additional fee)'),
+                  title: const Text('Mark as Urgent'),
+                  subtitle: const Text('Additional priority handling (+ \$10)'),
                   value: _isUrgent,
-                  onChanged: (value) => setState(() => _isUrgent = value),
+                  onChanged: (value) {
+                    setState(() {
+                      _isUrgent = value;
+                      if (value) {
+                        _deliveryType = DeliveryType.priority;
+                      }
+                    });
+                    _calculateCost();
+                  },
                   activeColor: AppTheme.primaryGreen,
                 ),
               ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _handleSubmit,
-                  child: const Text('Book Parcel'),
+              // Comments/Instructions
+              Text(
+                'Delivery Instructions (Optional)',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _commentsController,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  hintText: 'Add special instructions for delivery...',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: const Icon(Icons.note_outlined),
                 ),
+              ),
+              const SizedBox(height: 24),
+              // Cost Summary
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Cost Summary',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Estimated Cost'),
+                          Text(
+                            '\$${_estimatedCost.toStringAsFixed(2)}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      if (_batchSavings > 0) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Batch Savings',
+                              style: TextStyle(color: AppTheme.primaryGreen),
+                            ),
+                            Text(
+                              '-\$${_batchSavings.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                color: AppTheme.primaryGreen,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const Divider(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Total',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          Text(
+                            '\$${(_estimatedCost - _batchSavings).toStringAsFixed(2)}',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  color: AppTheme.primaryGreen,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              // Payment Button
+              ModernButton(
+                label: 'Proceed to Payment',
+                onPressed: _proceedToPayment,
+                icon: Icons.payment,
+                width: double.infinity,
               ),
             ],
           ),
@@ -224,7 +439,10 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
   Widget _buildSizeOption(ParcelSize size, String label) {
     final isSelected = _selectedSize == size;
     return GestureDetector(
-      onTap: () => setState(() => _selectedSize = size),
+      onTap: () {
+        setState(() => _selectedSize = size);
+        _calculateCost();
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
@@ -248,5 +466,58 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
       ),
     );
   }
-}
 
+  Widget _buildDeliveryTypeOption(
+    DeliveryType type,
+    String label,
+    IconData icon,
+    String subtitle,
+  ) {
+    final isSelected = _deliveryType == type;
+    return GestureDetector(
+      onTap: () {
+        setState(() => _deliveryType = type);
+        _calculateCost();
+      },
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppTheme.primaryGreen.withOpacity(0.1)
+              : AppTheme.background,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? AppTheme.primaryGreen : AppTheme.border,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(
+              icon,
+              color: isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
+              size: 24,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                fontSize: 12,
+              ),
+            ),
+            Text(
+              subtitle,
+              style: TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 10,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

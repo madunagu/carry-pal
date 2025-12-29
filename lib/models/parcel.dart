@@ -8,6 +8,7 @@ class Parcel {
   final ParcelStatus status;
   final DateTime? deliveryTimeWindow;
   final bool isUrgent;
+  final DeliveryType deliveryType;
   final String? batchId;
   final double? latitude;
   final double? longitude;
@@ -25,6 +26,7 @@ class Parcel {
     required this.status,
     this.deliveryTimeWindow,
     this.isUrgent = false,
+    this.deliveryType = DeliveryType.standard,
     this.batchId,
     this.latitude,
     this.longitude,
@@ -39,6 +41,12 @@ enum ParcelSize {
   medium,
   large,
   xlarge,
+}
+
+enum DeliveryType {
+  standard,
+  express,
+  priority,
 }
 
 enum ParcelStatus {

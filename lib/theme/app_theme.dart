@@ -89,23 +89,27 @@ class AppTheme {
       textTheme: const TextTheme(
         displayLarge: TextStyle(
           fontSize: 32,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
           color: textPrimary,
+          letterSpacing: -0.5,
         ),
         displayMedium: TextStyle(
           fontSize: 28,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
           color: textPrimary,
+          letterSpacing: -0.5,
         ),
         displaySmall: TextStyle(
           fontSize: 24,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
           color: textPrimary,
+          letterSpacing: -0.3,
         ),
         headlineMedium: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
           color: textPrimary,
+          letterSpacing: -0.2,
         ),
         titleLarge: TextStyle(
           fontSize: 18,
@@ -114,20 +118,26 @@ class AppTheme {
         ),
         titleMedium: TextStyle(
           fontSize: 16,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
           color: textPrimary,
         ),
         bodyLarge: TextStyle(
           fontSize: 16,
+          fontWeight: FontWeight.normal,
           color: textPrimary,
+          height: 1.5,
         ),
         bodyMedium: TextStyle(
           fontSize: 14,
+          fontWeight: FontWeight.normal,
           color: textPrimary,
+          height: 1.5,
         ),
         bodySmall: TextStyle(
           fontSize: 12,
+          fontWeight: FontWeight.normal,
           color: textSecondary,
+          height: 1.4,
         ),
       ),
     );

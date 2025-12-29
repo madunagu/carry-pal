@@ -8,6 +8,9 @@ import '../widgets/parcel_card.dart';
 import 'parcel_booking_screen.dart';
 import 'parcel_details_screen.dart';
 import 'route_preview_screen.dart';
+import 'profile_screen.dart';
+import 'driver_live_map_screen.dart';
+import 'pickup_timeline_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final UserType userType;
@@ -40,7 +43,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: _selectedIndex == 0
           ? _buildHomeContent(isCustomer, isDriver)
-          : _buildProfileContent(),
+          : _selectedIndex == 1
+              ? _buildHistoryContent(isCustomer, isDriver)
+              : const ProfileScreen(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
@@ -294,20 +299,41 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                RoutePreviewScreen(route: activeRoute),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    RoutePreviewScreen(route: activeRoute),
+                              ),
+                            );
+                          },
+                          child: const Text('View Route'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    DriverLiveMapScreen(route: activeRoute),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.primaryGreen,
                           ),
-                        );
-                      },
-                      child: const Text('View Route'),
-                    ),
+                          child: const Text('Live Map'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -409,26 +435,45 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildProfileContent() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircleAvatar(
-            radius: 50,
-            backgroundColor: AppTheme.primaryGreen,
-            child: Icon(Icons.person, size: 50, color: Colors.white),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            widget.userType == UserType.customer
-                ? 'Customer Profile'
-                : 'Driver Profile',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ],
-      ),
-    );
+  Widget _buildHistoryContent(bool isCustomer, bool isDriver) {
+    if (isCustomer) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.history, size: 64, color: AppTheme.textSecondary),
+            const SizedBox(height: 16),
+            Text(
+              'Delivery History',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your past deliveries will appear here',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.textSecondary,
+                  ),
+            ),
+          ],
+        ),
+      );
+    } else {
+      // Driver: Show pickup timeline
+      final activeRoute = MockData.mockRoutes.firstWhere(
+        (r) => r.status == RouteStatus.active,
+        orElse: () => MockData.mockRoutes.first,
+      );
+      final parcels = activeRoute.stops
+          .expand((stop) => stop.parcels)
+          .toList();
+
+      return PickupTimelineScreen(
+        parcels: parcels,
+        batch: MockData.mockBatches.isNotEmpty
+            ? MockData.mockBatches.first
+            : null,
+      );
+    }
   }
 
   String _formatTime(DateTime dateTime) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'theme/app_theme.dart';
-import 'screens/onboarding_screen.dart';
+import 'screens/home_screen.dart';
+import 'models/user.dart';
 
 void main() {
   runApp(const CarryPallApp());
@@ -15,7 +16,8 @@ class CarryPallApp extends StatelessWidget {
       title: 'CarryPall',
       theme: AppTheme.lightTheme,
       debugShowCheckedModeBanner: false,
-      home: const OnboardingScreen(),
+      // Start without login - lazy login at payment
+      home: const HomeScreen(userType: UserType.customer),
     );
   }
 }
