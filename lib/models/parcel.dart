@@ -1,0 +1,71 @@
+class Parcel {
+  final String id;
+  final String senderName;
+  final String recipientName;
+  final String recipientAddress;
+  final String recipientPhone;
+  final ParcelSize size;
+  final ParcelStatus status;
+  final DateTime? deliveryTimeWindow;
+  final bool isUrgent;
+  final String? batchId;
+  final double? latitude;
+  final double? longitude;
+  final DateTime createdAt;
+  final double? cost;
+  final double? batchSavings;
+
+  Parcel({
+    required this.id,
+    required this.senderName,
+    required this.recipientName,
+    required this.recipientAddress,
+    required this.recipientPhone,
+    required this.size,
+    required this.status,
+    this.deliveryTimeWindow,
+    this.isUrgent = false,
+    this.batchId,
+    this.latitude,
+    this.longitude,
+    required this.createdAt,
+    this.cost,
+    this.batchSavings,
+  });
+}
+
+enum ParcelSize {
+  small,
+  medium,
+  large,
+  xlarge,
+}
+
+enum ParcelStatus {
+  pending,
+  batched,
+  pickedUp,
+  inTransit,
+  delivered,
+  delayed,
+}
+
+extension ParcelStatusExtension on ParcelStatus {
+  String get displayName {
+    switch (this) {
+      case ParcelStatus.pending:
+        return 'Pending';
+      case ParcelStatus.batched:
+        return 'Batched';
+      case ParcelStatus.pickedUp:
+        return 'Picked Up';
+      case ParcelStatus.inTransit:
+        return 'In Transit';
+      case ParcelStatus.delivered:
+        return 'Delivered';
+      case ParcelStatus.delayed:
+        return 'Delayed';
+    }
+  }
+}
+
