@@ -19,11 +19,19 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
   GoogleMapController? _mapController;
   Set<Polyline> _polylines = {};
   Set<Marker> _markers = {};
+  bool _isSheetExpanded = false; // Start collapsed
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _initializeMap();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _initializeMap() {
@@ -38,7 +46,8 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
           Marker(
             markerId: const MarkerId('delivery_location'),
             position: location,
-            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+            icon:
+                BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
             infoWindow: InfoWindow(
               title: widget.parcel.recipientAddress,
             ),
@@ -83,50 +92,127 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Parcel ${widget.parcel.id}'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.message),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => MessagesScreen(
-                    driverName: 'Mike Driver',
-                    parcelId: widget.parcel.id,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          // Map Background
-          GoogleMap(
-            onMapCreated: _onMapCreated,
-            initialCameraPosition: CameraPosition(
-              target: widget.parcel.latitude != null && widget.parcel.longitude != null
-                  ? LatLng(widget.parcel.latitude!, widget.parcel.longitude!)
-                  : const LatLng(37.7749, -122.4194),
-              zoom: 15,
+        backgroundColor: AppTheme.background,
+        body: Stack(
+          children: [
+            // Map Background
+            GoogleMap(
+              onMapCreated: _onMapCreated,
+              initialCameraPosition: CameraPosition(
+                target: widget.parcel.latitude != null &&
+                        widget.parcel.longitude != null
+                    ? LatLng(widget.parcel.latitude!, widget.parcel.longitude!)
+                    : const LatLng(37.7749, -122.4194),
+                zoom: 15,
+              ),
+              markers: _markers,
+              polylines: _polylines,
+              myLocationEnabled: true,
+              myLocationButtonEnabled: false,
             ),
-            markers: _markers,
-            polylines: _polylines,
-            myLocationEnabled: true,
-            myLocationButtonEnabled: false,
-          ),
-          // Rounded Bottom Sheet with Details
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: RoundedBottomSheet(
-              height: MediaQuery.of(context).size.height * 0.6,
+
+            // Custom Toolbar
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 16,
+              left: 20,
+              right: 20,
+              child: Row(
+                children: [
+                  // Back Button
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.black),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Title
+                  Expanded(
+                    child: Text(
+                      'Parcel ${widget.parcel.id}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black26,
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // Message Button
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.message_outlined,
+                        color: AppTheme.primaryBlue,
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => MessagesScreen(
+                              driverName: 'Mike Driver',
+                              parcelId: widget.parcel.id,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Draggable Bottom Sheet
+            RoundedBottomSheet(
+              draggable: true,
+              minHeight: MediaQuery.of(context).size.height * 0.4,
+              maxHeight: MediaQuery.of(context).size.height * 0.95,
+              initialHeightFraction: 0.5, // Start at 50% height (showing map)
+              backgroundColor: AppTheme.surface,
+              scrollController: _scrollController,
+              onExpansionChanged: (isExpanded) {
+                setState(() {
+                  _isSheetExpanded = isExpanded;
+                });
+              },
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                controller: _scrollController,
+                physics: _isSheetExpanded
+                    ? const AlwaysScrollableScrollPhysics()
+                    : const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(20), // Increased padding
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -139,7 +225,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                           icon: Icons.local_shipping,
                         ),
                         if (widget.parcel.isUrgent) ...[
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 10),
                           StatusBadge(
                             label: 'Urgent',
                             color: AppTheme.error,
@@ -147,7 +233,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                           ),
                         ],
                         if (widget.parcel.batchId != null) ...[
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 10),
                           StatusBadge(
                             label: 'Batched',
                             color: AppTheme.primaryBlue,
@@ -156,15 +242,18 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 28),
                     // Parcel Information
                     Text(
                       'Parcel Information',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontSize: 24, // Larger
+                          ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     _buildInfoRow('Parcel ID', widget.parcel.id),
-                    _buildInfoRow('Size', widget.parcel.size.name.toUpperCase()),
+                    _buildInfoRow(
+                        'Size', widget.parcel.size.name.toUpperCase()),
                     if (widget.parcel.cost != null)
                       _buildInfoRow(
                         'Cost',
@@ -175,60 +264,65 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                         'Batch Savings',
                         '-\$${widget.parcel.batchSavings!.toStringAsFixed(2)}',
                       ),
-                    const Divider(height: 32),
+                    const Divider(height: 36),
                     Text(
                       'Sender',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontSize: 24,
+                          ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     _buildInfoRow('Name', widget.parcel.senderName),
-                    const Divider(height: 32),
+                    const Divider(height: 36),
                     Text(
                       'Recipient',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontSize: 24,
+                          ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     _buildInfoRow('Name', widget.parcel.recipientName),
                     _buildInfoRow('Address', widget.parcel.recipientAddress),
                     _buildInfoRow('Phone', widget.parcel.recipientPhone),
                     if (widget.parcel.deliveryTimeWindow != null) ...[
-                      const Divider(height: 32),
+                      const Divider(height: 36),
                       _buildInfoRow(
                         'Delivery Window',
                         _formatDateTime(widget.parcel.deliveryTimeWindow!),
                       ),
                     ],
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 28),
                     // Tracking Timeline
                     Text(
                       'Tracking Timeline',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontSize: 24,
+                          ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     _buildTimeline(context),
                   ],
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ));
   }
 
   Widget _buildInfoRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 120,
+            width: 140, // Increased width
             child: Text(
               label,
               style: TextStyle(
                 color: AppTheme.textSecondary,
-                fontSize: 14,
+                fontSize: 16, // Larger
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -236,8 +330,9 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
             child: Text(
               value,
               style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
+                fontSize: 16, // Larger
+                fontWeight: FontWeight.w600,
+                height: 1.4,
               ),
             ),
           ),
@@ -249,13 +344,17 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
   Widget _buildTimeline(BuildContext context) {
     final statuses = [
       if (widget.parcel.status.index >= ParcelStatus.pending.index)
-        _TimelineItem('Parcel Created', DateTime.now().subtract(const Duration(hours: 2)), true),
+        _TimelineItem('Parcel Created',
+            DateTime.now().subtract(const Duration(hours: 2)), true),
       if (widget.parcel.status.index >= ParcelStatus.batched.index)
-        _TimelineItem('Batched', DateTime.now().subtract(const Duration(hours: 1)), true),
+        _TimelineItem(
+            'Batched', DateTime.now().subtract(const Duration(hours: 1)), true),
       if (widget.parcel.status.index >= ParcelStatus.pickedUp.index)
-        _TimelineItem('Picked Up', DateTime.now().subtract(const Duration(minutes: 30)), true),
+        _TimelineItem('Picked Up',
+            DateTime.now().subtract(const Duration(minutes: 30)), true),
       if (widget.parcel.status.index >= ParcelStatus.inTransit.index)
-        _TimelineItem('In Transit', DateTime.now().subtract(const Duration(minutes: 15)), true),
+        _TimelineItem('In Transit',
+            DateTime.now().subtract(const Duration(minutes: 15)), true),
       if (widget.parcel.status == ParcelStatus.delivered)
         _TimelineItem('Delivered', DateTime.now(), true),
     ];
@@ -272,8 +371,8 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
             Column(
               children: [
                 Container(
-                  width: 24,
-                  height: 24,
+                  width: 28, // Larger
+                  height: 28,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: item.isCompleted
@@ -283,25 +382,25 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                   child: item.isCompleted
                       ? const Icon(
                           Icons.check,
-                          size: 16,
+                          size: 18, // Larger
                           color: Colors.white,
                         )
                       : null,
                 ),
                 if (!isLast)
                   Container(
-                    width: 2,
-                    height: 40,
+                    width: 3, // Thicker
+                    height: 50, // Longer
                     color: item.isCompleted
                         ? AppTheme.primaryGreen
                         : AppTheme.border,
                   ),
               ],
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 20),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(bottom: isLast ? 0 : 16),
+                padding: EdgeInsets.only(bottom: isLast ? 0 : 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -309,14 +408,15 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                       item.label,
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        fontSize: 16, // Larger
                       ),
                     ),
+                    const SizedBox(height: 4),
                     Text(
                       _formatDateTime(item.time),
                       style: TextStyle(
                         color: AppTheme.textSecondary,
-                        fontSize: 12,
+                        fontSize: 14, // Larger
                       ),
                     ),
                   ],

@@ -1,3 +1,4 @@
+import 'package:carry_pall/widgets/modern_toolbar.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../models/user.dart';
@@ -59,99 +60,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDriver = widget.userType == UserType.driver;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isCustomer ? 'My Deliveries' : 'My Routes'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const NotificationsScreen(),
-                ),
-              );
-            },
-          ),
-          // Profile/Login Button
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: _isLoggedIn && _currentUser != null
-                ? GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ProfileScreen(
-                            user: _currentUser,
-                            balance: 125.50, // Mock balance
-                          ),
-                        ),
-                      ).then((_) => _checkAuthStatus());
-                    },
-                    child: Row(
-                      children: [
-                        ProfileImage(
-                          imageUrl: _currentUser!.avatarUrl,
-                          name: _currentUser!.name,
-                          size: 32,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _currentUser!.name.split(' ').first,
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  )
-                : TextButton.icon(
-                    onPressed: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const LoginScreen(),
-                        ),
-                      );
-                      _checkAuthStatus();
-                    },
-                    icon: const Icon(Icons.login, size: 18),
-                    label: const Text('Login'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppTheme.primaryGreen,
-                    ),
-                  ),
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Search parcels, addresses...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          setState(() {
-                            _searchController.clear();
-                          });
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                filled: true,
-                fillColor: AppTheme.surface,
-              ),
-              onChanged: (value) => setState(() {}),
-            ),
-          ),
-        ),
-      ),
+      appBar: ModernToolbar(
+          isLoggedIn: _isLoggedIn,
+          currentUser: _currentUser,
+          isCustomer: isCustomer,
+          checkAuthStatus: _checkAuthStatus),
       body: _selectedIndex == 0
           ? _buildHomeContent(isCustomer, isDriver)
           : _selectedIndex == 1
@@ -207,12 +120,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final activeParcels = MockData.mockParcels
         .where((p) => p.status != ParcelStatus.delivered)
         .toList();
-    final pendingParcels = activeParcels
-        .where((p) => p.status == ParcelStatus.pending)
-        .toList();
-    final batchedParcels = activeParcels
-        .where((p) => p.status == ParcelStatus.batched)
-        .toList();
+    final pendingParcels =
+        activeParcels.where((p) => p.status == ParcelStatus.pending).toList();
+    final batchedParcels =
+        activeParcels.where((p) => p.status == ParcelStatus.batched).toList();
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -285,7 +196,8 @@ class _HomeScreenState extends State<HomeScreen> {
             // Batched Parcels Section
             if (batchedParcels.isNotEmpty) ...[
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Text(
                   'Batched Deliveries',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -307,9 +219,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
             // In Transit Parcels
-            if (activeParcels.any((p) => p.status == ParcelStatus.inTransit)) ...[
+            if (activeParcels
+                .any((p) => p.status == ParcelStatus.inTransit)) ...[
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Text(
                   'In Transit',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -372,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: AppTheme.primaryGreen.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
+                        child: const Text(
                           'Active',
                           style: TextStyle(
                             color: AppTheme.primaryGreen,
@@ -496,7 +410,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildStatCard(String label, String value, Color color, IconData icon) {
+  Widget _buildStatCard(
+      String label, String value, Color color, IconData icon) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -519,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Text(
             label,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12,
               color: AppTheme.textSecondary,
             ),
@@ -536,7 +451,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 4),
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 12,
             color: AppTheme.textSecondary,
           ),
@@ -555,15 +470,12 @@ class _HomeScreenState extends State<HomeScreen> {
         (r) => r.status == RouteStatus.active,
         orElse: () => MockData.mockRoutes.first,
       );
-      final parcels = activeRoute.stops
-          .expand((stop) => stop.parcels)
-          .toList();
+      final parcels = activeRoute.stops.expand((stop) => stop.parcels).toList();
 
       return PickupTimelineScreen(
         parcels: parcels,
-        batch: MockData.mockBatches.isNotEmpty
-            ? MockData.mockBatches.first
-            : null,
+        batch:
+            MockData.mockBatches.isNotEmpty ? MockData.mockBatches.first : null,
       );
     }
   }
@@ -574,4 +486,3 @@ class _HomeScreenState extends State<HomeScreen> {
     return '$hour:$minute';
   }
 }
-

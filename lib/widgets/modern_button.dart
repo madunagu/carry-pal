@@ -1,6 +1,83 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
+class SlideToContinueButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  final String label;
+
+  const SlideToContinueButton({
+    super.key,
+    required this.onPressed,
+    this.label = 'Slide to continue',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: 56,
+      decoration: BoxDecoration(
+        color: const Color(0xFFB6ABE7),
+        borderRadius: BorderRadius.circular(70),
+        // boxShadow: [
+        //   BoxShadow(
+        //     color: AppTheme.primaryBlue.withOpacity(0.3),
+        //     blurRadius: 12,
+        //     offset: const Offset(0, 4),
+        //   ),
+        // ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.inventory_2, // parcel/package icon
+                    color: Colors.black,
+                    size: 18,
+                  ),
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0XFF4D486D),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons
+                      .keyboard_double_arrow_right_rounded, // parcel/package icon
+                  color: Color(0XFF5A5486),
+                  size: 18,
+                ),
+                const SizedBox(width: 18),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 enum ButtonType { primary, secondary, outline, text }
 
 class ModernButton extends StatelessWidget {
@@ -72,9 +149,19 @@ class ModernButton extends StatelessWidget {
           foregroundColor: textColor ?? Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           elevation: 0,
+          shadowColor:
+              (backgroundColor ?? AppTheme.primaryGreen).withOpacity(0.3),
+          surfaceTintColor: Colors.transparent,
+        ).copyWith(
+          elevation: MaterialStateProperty.resolveWith<double>((states) {
+            if (states.contains(MaterialState.pressed)) {
+              return 2;
+            }
+            return 4;
+          }),
         );
       case ButtonType.secondary:
         return ElevatedButton.styleFrom(
@@ -82,9 +169,19 @@ class ModernButton extends StatelessWidget {
           foregroundColor: textColor ?? Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           elevation: 0,
+          shadowColor:
+              (backgroundColor ?? AppTheme.primaryBlue).withOpacity(0.3),
+          surfaceTintColor: Colors.transparent,
+        ).copyWith(
+          elevation: MaterialStateProperty.resolveWith<double>((states) {
+            if (states.contains(MaterialState.pressed)) {
+              return 2;
+            }
+            return 4;
+          }),
         );
       case ButtonType.outline:
         return ElevatedButton.styleFrom(
@@ -92,13 +189,15 @@ class ModernButton extends StatelessWidget {
           foregroundColor: textColor ?? AppTheme.primaryGreen,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             side: BorderSide(
               color: backgroundColor ?? AppTheme.primaryGreen,
               width: 2,
             ),
           ),
           elevation: 0,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
         );
       case ButtonType.text:
         return ElevatedButton.styleFrom(
@@ -106,9 +205,11 @@ class ModernButton extends StatelessWidget {
           foregroundColor: textColor ?? AppTheme.primaryGreen,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
           elevation: 0,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
         );
     }
   }
@@ -124,4 +225,3 @@ class ModernButton extends StatelessWidget {
     );
   }
 }
-

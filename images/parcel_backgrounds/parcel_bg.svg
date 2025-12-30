@@ -1,0 +1,25 @@
+<svg width="320" height="180" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#B5A8FC;stop-opacity:0.08" />
+      <stop offset="100%" style="stop-color:#D4D0FF;stop-opacity:0.05" />
+    </linearGradient>
+
+    <!-- Pattern for subtle texture -->
+    <pattern id="dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#B5A8FC" opacity="0.1"/>
+    </pattern>
+  </defs>
+
+  <!-- Main background -->
+  <rect width="320" height="180" rx="20" fill="url(#bgGradient)"/>
+
+  <!-- Subtle dot pattern overlay -->
+  <rect width="320" height="180" rx="20" fill="url(#dots)"/>
+
+  <!-- Decorative elements -->
+  <circle cx="280" cy="40" r="25" fill="#B5A8FC" opacity="0.1"/>
+  <circle cx="50" cy="140" r="18" fill="#9B8AF0" opacity="0.08"/>
+  <circle cx="290" cy="120" r="12" fill="#D4D0FF" opacity="0.12"/>
+</svg>

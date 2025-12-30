@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import '../models/user.dart';
 import '../theme/app_theme.dart';
 import '../models/parcel.dart';
 import '../widgets/modern_button.dart';
+import '../widgets/modern_text_field.dart';
 import 'address_selection_screen.dart';
 import 'payment_screen.dart';
+import '../services/auth_service.dart';
 
 class ParcelBookingScreen extends StatefulWidget {
   const ParcelBookingScreen({super.key});
@@ -28,6 +31,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
   Map<String, dynamic>? _dropoffLocation;
   double _estimatedCost = 15.00;
   double _batchSavings = 0.0;
+  User? _currentUser;
 
   @override
   void dispose() {
@@ -39,10 +43,9 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
     super.dispose();
   }
 
-
   void _calculateCost() {
     double baseCost = 10.00;
-    
+
     // Size-based pricing
     switch (_selectedSize) {
       case ParcelSize.small:
@@ -85,8 +88,10 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
 
   String _generateTrackingId() {
     // Generate a unique tracking ID: CP + timestamp + random
-    final timestamp = DateTime.now().millisecondsSinceEpoch.toString().substring(7);
-    final random = (DateTime.now().microsecond % 1000).toString().padLeft(3, '0');
+    final timestamp =
+        DateTime.now().millisecondsSinceEpoch.toString().substring(7);
+    final random =
+        (DateTime.now().microsecond % 1000).toString().padLeft(3, '0');
     return 'CP$timestamp$random';
   }
 
@@ -94,7 +99,8 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
     if (_formKey.currentState!.validate()) {
       if (_dropoffLocation == null || _pickupLocation == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select both pickup and dropoff locations')),
+          const SnackBar(
+              content: Text('Please select both pickup and dropoff locations')),
         );
         return;
       }
@@ -141,6 +147,18 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
   void initState() {
     super.initState();
     _calculateCost();
+    _checkAuthStatus();
+  }
+
+  Future<void> _checkAuthStatus() async {
+    final isLoggedIn = await AuthService.isLoggedIn();
+    final user = await AuthService.getCurrentUser();
+    setState(() {
+      _currentUser = user;
+      if (isLoggedIn && user != null && _useMyDetails) {
+        _senderNameController.text = user.name;
+      }
+    });
   }
 
   @override
@@ -206,14 +224,15 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
               Card(
                 child: SwitchListTile(
                   title: const Text('Use My Details for Sender'),
-                  subtitle: const Text('Auto-fill sender information from profile'),
+                  subtitle: _currentUser != null
+                      ? Text('Auto-fill with ${_currentUser!.name}')
+                      : const Text('Auto-fill sender information from profile'),
                   value: _useMyDetails,
                   onChanged: (value) {
                     setState(() {
                       _useMyDetails = value;
-                      if (value) {
-                        // Auto-fill from user profile (mock data)
-                        _senderNameController.text = 'John Doe';
+                      if (value && _currentUser != null) {
+                        _senderNameController.text = _currentUser!.name;
                       } else {
                         _senderNameController.clear();
                       }
@@ -224,12 +243,12 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
               ),
               const SizedBox(height: 16),
               // Sender Info
-              TextFormField(
+              ModernTextField(
                 controller: _senderNameController,
-                decoration: const InputDecoration(
-                  labelText: 'Your Name',
-                  prefixIcon: Icon(Icons.person_outlined),
-                ),
+                label: 'Your Name',
+                hint: 'Enter your full name',
+                type: TextFieldType.text,
+                prefixIcon: Icons.person_outlined,
                 enabled: !_useMyDetails,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -240,12 +259,12 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
               ),
               const SizedBox(height: 16),
               // Recipient Info
-              TextFormField(
+              ModernTextField(
                 controller: _recipientNameController,
-                decoration: const InputDecoration(
-                  labelText: 'Recipient Name',
-                  prefixIcon: Icon(Icons.person_outlined),
-                ),
+                label: 'Recipient Name',
+                hint: 'Enter recipient full name',
+                type: TextFieldType.text,
+                prefixIcon: Icons.person_outlined,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter recipient name';
@@ -271,12 +290,13 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                       ),
                     ),
                   );
-                  
+
                   if (result != null) {
                     setState(() {
                       _pickupLocation = result['pickup'];
                       _dropoffLocation = result['dropoff'];
-                      _recipientAddressController.text = result['dropoff']['address'];
+                      _recipientAddressController.text =
+                          result['dropoff']['address'];
                     });
                   }
                 },
@@ -290,7 +310,8 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 if (_pickupLocation != null)
                   Card(
                     child: ListTile(
-                      leading: const Icon(Icons.location_on, color: AppTheme.primaryGreen),
+                      leading: const Icon(Icons.location_on,
+                          color: AppTheme.primaryGreen),
                       title: const Text('Pickup Address'),
                       subtitle: Text(_pickupLocation!['address'] ?? ''),
                     ),
@@ -298,7 +319,8 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 if (_dropoffLocation != null)
                   Card(
                     child: ListTile(
-                      leading: const Icon(Icons.location_on, color: AppTheme.error),
+                      leading:
+                          const Icon(Icons.location_on, color: AppTheme.error),
                       title: const Text('Dropoff Address'),
                       subtitle: Text(_dropoffLocation!['address'] ?? ''),
                     ),
@@ -306,13 +328,12 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 const SizedBox(height: 16),
               ],
               const SizedBox(height: 16),
-              TextFormField(
+              ModernTextField(
                 controller: _recipientPhoneController,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Recipient Phone',
-                  prefixIcon: Icon(Icons.phone_outlined),
-                ),
+                label: 'Recipient Phone',
+                hint: 'Enter phone number',
+                type: TextFieldType.phone,
+                prefixIcon: Icons.phone_outlined,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter recipient phone';
@@ -409,16 +430,18 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _commentsController,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  hintText: 'Add special instructions for delivery...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: const Icon(Icons.note_outlined),
-                ),
+              ModernTextField(
+                controller: _recipientPhoneController,
+                label: 'Recipient Phone',
+                hint: 'Enter phone number',
+                type: TextFieldType.phone,
+                prefixIcon: Icons.phone_outlined,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter recipient phone';
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 24),
               // Cost Summary
@@ -472,7 +495,10 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                           ),
                           Text(
                             '\$${(_estimatedCost - _batchSavings).toStringAsFixed(2)}',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
                                   color: AppTheme.primaryGreen,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -557,14 +583,16 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
           children: [
             Icon(
               icon,
-              color: isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
+              color:
+                  isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
               size: 24,
             ),
             const SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
+                color:
+                    isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 fontSize: 12,
               ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_theme.dart';
 import '../widgets/modern_button.dart';
 import 'home_screen.dart';
@@ -15,7 +14,7 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  final int _totalPages = 3;
+  final int _totalPages = 4;
 
   @override
   void dispose() {
@@ -24,9 +23,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _completeOnboarding() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('onboarding_completed', true);
-    
+    // final prefs = await SharedPreferences.getInstance();
+    // await prefs.setBool('onboarding_completed', true);
+
     if (mounted) {
       Navigator.pushReplacement(
         context,
@@ -50,100 +49,57 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             },
             children: [
               _buildOnboardingPage(
-                title: 'Welcome to CarryPall',
-                description: 'Smart parcel delivery with dynamic batching and route optimization',
-                imageAsset: Icons.local_shipping,
+                title: 'Easy Shipping, Faster Business',
+                description:
+                    'Streamline your logistics with our efficient delivery network and smart routing technology',
+                backgroundImage: 'images/onboarding/onboard-2.png',
               ),
               _buildOnboardingPage(
-                title: 'Batch & Save',
-                description: 'Combine deliveries to save money and reduce environmental impact',
-                imageAsset: Icons.inventory_2,
+                title: 'Real-Time Tracking',
+                description:
+                    'Monitor your shipments with live GPS tracking and instant delivery updates',
+                backgroundColor: Colors.white,
+                backgroundImage: 'images/onboarding/onboard-3.png',
               ),
               _buildOnboardingPage(
-                title: 'Track in Real-Time',
-                description: 'Follow your parcels with live tracking and route visualization',
-                imageAsset: Icons.map,
+                title: 'Cost-Effective Solutions',
+                description:
+                    'Reduce shipping costs with dynamic batching and optimized route planning',
+                backgroundColor: AppTheme.lightBlue,
+                backgroundImage: 'images/onboarding/onboard-4.png',
+              ),
+              _buildOnboardingPage(
+                title: 'Reliable & Secure',
+                description:
+                    'Your packages are handled with care and delivered safely to their destination',
+                backgroundColor: AppTheme.lightGray,
+                backgroundImage: 'images/onboarding/onboard-1.png',
               ),
             ],
           ),
-          // Fading image at bottom
+          // Action buttons at bottom
           Positioned(
             bottom: 0,
             left: 0,
             right: 0,
             child: Container(
-              height: 200,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    AppTheme.background.withOpacity(0.8),
-                    AppTheme.background,
-                  ],
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  // Page indicators
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      _totalPages,
-                      (index) => Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: _currentPage == index ? 24 : 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _currentPage == index
-                              ? AppTheme.primaryGreen
-                              : AppTheme.border,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
+              padding: const EdgeInsets.all(24),
+              child: _currentPage == _totalPages - 1
+                  ? ModernButton(
+                      label: 'Get Started',
+                      onPressed: _completeOnboarding,
+                      width: double.infinity,
+                      backgroundColor: AppTheme.primaryBlue,
+                      icon: Icons.arrow_forward,
+                    )
+                  : SlideToContinueButton(
+                      onPressed: () {
+                        _pageController.nextPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeInOut,
+                        );
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  // Action buttons
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: _currentPage == _totalPages - 1
-                        ? ModernButton(
-                            label: 'Get Started',
-                            onPressed: _completeOnboarding,
-                            width: double.infinity,
-                            icon: Icons.arrow_forward,
-                          )
-                        : Row(
-                            children: [
-                              Expanded(
-                                child: ModernButton(
-                                  label: 'Skip',
-                                  onPressed: _completeOnboarding,
-                                  type: ButtonType.outline,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: ModernButton(
-                                  label: 'Next',
-                                  onPressed: () {
-                                    _pageController.nextPage(
-                                      duration: const Duration(milliseconds: 300),
-                                      curve: Curves.easeInOut,
-                                    );
-                                  },
-                                  icon: Icons.arrow_forward,
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
-                  const SizedBox(height: 32),
-                ],
-              ),
             ),
           ),
         ],
@@ -154,42 +110,83 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildOnboardingPage({
     required String title,
     required String description,
-    required IconData imageAsset,
+    String? backgroundImage,
+    Color? backgroundColor,
   }) {
     return Container(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      decoration: backgroundColor != null
+          ? BoxDecoration(color: backgroundColor)
+          : const BoxDecoration(color: Colors.white),
+      child: Stack(
         children: [
-          const Spacer(),
-          Container(
-            width: 200,
-            height: 200,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryGreen.withOpacity(0.1),
-              shape: BoxShape.circle,
+          if (backgroundImage != null)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom:
+                  300, // Stop 200pt from bottom (accounting for text area + 20pt buffer)
+              child: Image.asset(
+                backgroundImage,
+                fit: BoxFit.cover,
+              ),
             ),
-            child: Icon(
-              imageAsset,
-              size: 100,
-              color: AppTheme.primaryGreen,
-            ),
-          ),
-          const SizedBox(height: 48),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.displaySmall,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            description,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: AppTheme.textSecondary,
+          // White fade overlay - starts where background image ends
+          Positioned(
+            bottom: 262, // Start 20pt above text area
+            left: 28,
+            right: 0,
+            height: 20, // Cover the text area with white background
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: List.generate(
+                _totalPages,
+                (index) => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: _currentPage == index ? 24 : 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color:
+                        _currentPage == index ? Colors.black : AppTheme.border,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
-            textAlign: TextAlign.center,
+              ),
+            ),
           ),
-          const Spacer(),
+          // Content
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Slide indicators (moved above text
+                const SizedBox(height: 32),
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                        color: const Color(0xFF2C2C2C),
+                        fontWeight: FontWeight.w800,
+                        height: 38 / 32,
+                        fontSize: 32,
+                      ),
+                  textAlign: TextAlign.left,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  description,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: const Color(0xFFA6A6A6),
+                        fontSize: 14,
+                        height: 18 / 14,
+                      ),
+                  textAlign: TextAlign.left,
+                ),
+                const SizedBox(height: 100), // Space for buttons
+              ],
+            ),
+          ),
         ],
       ),
     );

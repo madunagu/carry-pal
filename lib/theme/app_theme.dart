@@ -3,19 +3,24 @@ import 'package:flutter/material.dart';
 class AppTheme {
   // Color Palette
   static const Color primaryGreen = Color(0xFF10B981); // Emerald green
-  static const Color primaryBlue = Color(0xFF3B82F6); // Blue
+  static const Color primaryBlue = Color(0xFFB5A8FC); // Blue #B5A8FC
   static const Color darkBlue = Color(0xFF1E40AF);
   static const Color lightBlue = Color(0xFFDBEAFE);
+  static const Color lightGray = Color(0xFFf2f3f7);//#f2f3f7
   static const Color lightGreen = Color(0xFFD1FAE5);
   static const Color background = Color(0xFFF9FAFB);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF111827);
+  static const Color textPrimary = Color(0xFF10110e);
   static const Color textSecondary = Color(0xFF6B7280);
   static const Color border = Color(0xFFE5E7EB);
   static const Color error = Color(0xFFEF4444);
   static const Color warning = Color(0xFFF59E0B);
   static const Color success = Color(0xFF10B981);
 
+  // Gradient Colors for B5A8FC
+  static const Color secondaryLight = Color(0xFFD4D0FF); // Lighter version
+  static const Color secondaryDark = Color(0xFF9B8AF0);  // Darker version
+  
   // Status Colors
   static const Color statusPending = Color(0xFFF59E0B);
   static const Color statusBatched = Color(0xFF3B82F6);
@@ -26,6 +31,7 @@ class AppTheme {
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Inter',
       colorScheme: ColorScheme.light(
         primary: primaryGreen,
         secondary: primaryBlue,
@@ -46,95 +52,114 @@ class AppTheme {
         iconTheme: IconThemeData(color: textPrimary),
         titleTextStyle: TextStyle(
           color: textPrimary,
-          fontSize: 20,
+          fontSize: 22, // Increased font size
           fontWeight: FontWeight.w600,
         ),
       ),
       cardTheme: CardTheme(
-        color: surface,
+        color: primaryBlue.withOpacity(0.08), // Light blue background for cards
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: border, width: 1),
+          borderRadius: BorderRadius.circular(20), // More rounded
+          side: BorderSide(color: primaryBlue.withOpacity(0.2), width: 1),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20), // More rounded
           borderSide: const BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
           borderSide: const BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
           borderSide: const BorderSide(color: primaryGreen, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18), // Increased padding
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryGreen,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18), // Increased padding
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(50), // Fully rounded
           ),
           elevation: 0,
         ),
       ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: surface,
+        selectedItemColor: primaryBlue,
+        unselectedItemColor: textSecondary,
+        selectedLabelStyle: const TextStyle(
+          fontSize: 14, // Increased font size
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        elevation: 8,
+        type: BottomNavigationBarType.fixed,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        // Add rounded corners to bottom navigation bar
+        landscapeLayout: BottomNavigationBarLandscapeLayout.centered,
+      ),
       textTheme: const TextTheme(
         displayLarge: TextStyle(
-          fontSize: 32,
+          fontSize: 36, // Increased
           fontWeight: FontWeight.w700,
           color: textPrimary,
           letterSpacing: -0.5,
         ),
         displayMedium: TextStyle(
-          fontSize: 28,
+          fontSize: 32, // Increased
           fontWeight: FontWeight.w700,
           color: textPrimary,
           letterSpacing: -0.5,
         ),
         displaySmall: TextStyle(
-          fontSize: 24,
+          fontSize: 28, // Increased
           fontWeight: FontWeight.w700,
           color: textPrimary,
           letterSpacing: -0.3,
         ),
         headlineMedium: TextStyle(
-          fontSize: 20,
+          fontSize: 24, // Increased
           fontWeight: FontWeight.w600,
           color: textPrimary,
           letterSpacing: -0.2,
         ),
         titleLarge: TextStyle(
-          fontSize: 18,
+          fontSize: 22, // Increased
           fontWeight: FontWeight.w600,
           color: textPrimary,
         ),
         titleMedium: TextStyle(
-          fontSize: 16,
+          fontSize: 18, // Increased
           fontWeight: FontWeight.w600,
           color: textPrimary,
         ),
         bodyLarge: TextStyle(
-          fontSize: 16,
+          fontSize: 18, // Increased
           fontWeight: FontWeight.normal,
           color: textPrimary,
-          height: 1.5,
+          height: 1.6, // Increased line height
         ),
         bodyMedium: TextStyle(
-          fontSize: 14,
+          fontSize: 16, // Increased
           fontWeight: FontWeight.normal,
           color: textPrimary,
           height: 1.5,
         ),
         bodySmall: TextStyle(
-          fontSize: 12,
+          fontSize: 14, // Increased
           fontWeight: FontWeight.normal,
           color: textSecondary,
           height: 1.4,
@@ -143,4 +168,3 @@ class AppTheme {
     );
   }
 }
-

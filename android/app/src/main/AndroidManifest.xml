@@ -32,7 +32,7 @@
         <!-- Google Maps API Key - Will be replaced by build.gradle -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="${GOOGLE_MAPS_API_KEY}"/>
+            android:value="AIzaSyAXYH6jQZSQ6vr6WWgTVpx_Bph2TzEYOY8"/>
     </application>
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET"/>
