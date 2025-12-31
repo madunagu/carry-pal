@@ -45,6 +45,7 @@ class _RoundedBottomSheetState extends State<RoundedBottomSheet> {
         : widget.initialHeightFraction;
     _isExpanded = _currentHeight >= 0.9; // Consider expanded when >90%
 
+
     // Listen to scroll controller for expansion logic
     if (widget.scrollController != null) {
       widget.scrollController!.addListener(_handleScrollController);
@@ -71,29 +72,46 @@ class _RoundedBottomSheetState extends State<RoundedBottomSheet> {
     final currentScroll = scrollPosition.pixels;
     final maxScroll = scrollPosition.maxScrollExtent;
 
-    // Only handle ScrollUpdateNotification for scroll delta
     if (notification is ScrollUpdateNotification) {
       final scrollDelta = notification.scrollDelta ?? 0;
 
-      // If we're at the top and scrolling up (overscroll), expand the sheet
-      if (currentScroll <= 0 && scrollDelta < 0 && !_isExpanded) {
-        setState(() {
-          final screenHeight = MediaQuery.of(context).size.height;
-          _currentHeight = (widget.maxHeight ?? screenHeight * 0.95) / screenHeight;
-          _isExpanded = true;
-          widget.onExpansionChanged?.call(true);
-          widget.onHeightChanged?.call(_currentHeight);
-        });
+      // Handle upward scrolling (expanding/collapsing)
+      if (scrollDelta < 0) { // Scrolling up
+        if (!_isExpanded && currentScroll <= 0) {
+          // At top of content and sheet is collapsed - expand sheet first
+          setState(() {
+            final screenHeight = MediaQuery.of(context).size.height;
+            _currentHeight = (widget.maxHeight ?? screenHeight * 0.95) / screenHeight;
+            _isExpanded = true;
+            widget.onExpansionChanged?.call(true);
+            widget.onHeightChanged?.call(_currentHeight);
+          });
+        } else if (_isExpanded && currentScroll >= maxScroll - 2) {
+          // At bottom of content and sheet is expanded - collapse sheet
+          setState(() {
+            final screenHeight = MediaQuery.of(context).size.height;
+            _currentHeight = (widget.minHeight ?? screenHeight * 0.4) / screenHeight;
+            _isExpanded = false;
+            widget.onExpansionChanged?.call(false);
+            widget.onHeightChanged?.call(_currentHeight);
+          });
+        }
+        // If sheet is expanded and not at bottom, let content scroll normally
       }
-      // If we're at the bottom and scrolling down (overscroll), collapse the sheet
-      else if (currentScroll >= maxScroll && scrollDelta > 0 && _isExpanded) {
-        setState(() {
-          final screenHeight = MediaQuery.of(context).size.height;
-          _currentHeight = (widget.minHeight ?? screenHeight * 0.4) / screenHeight;
-          _isExpanded = false;
-          widget.onExpansionChanged?.call(false);
-          widget.onHeightChanged?.call(_currentHeight);
-        });
+
+      // Handle downward scrolling (collapsing)
+      else if (scrollDelta > 0) { // Scrolling down
+        if (_isExpanded && currentScroll <= 5) {
+          // At top of content and sheet is expanded - collapse sheet
+          setState(() {
+            final screenHeight = MediaQuery.of(context).size.height;
+            _currentHeight = (widget.minHeight ?? screenHeight * 0.4) / screenHeight;
+            _isExpanded = false;
+            widget.onExpansionChanged?.call(false);
+            widget.onHeightChanged?.call(_currentHeight);
+          });
+        }
+        // If sheet is already collapsed, let content scroll normally (though there might be none)
       }
     }
   }
@@ -189,7 +207,6 @@ class _RoundedBottomSheetState extends State<RoundedBottomSheet> {
     final minHeightFraction = (widget.minHeight ?? screenHeight * 0.4) / screenHeight;
     final maxHeightFraction = (widget.maxHeight ?? screenHeight * 0.95) / screenHeight;
 
-    // Snap to positions based on velocity and current position
     final velocity = details.velocity.pixelsPerSecond.dy;
 
     if (velocity.abs() > 500) {

@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   // Color Palette
-  static const Color primaryGreen = Color(0xFF10B981); // Emerald green
+  static const Color primaryOrange = Color(0xFFFF6B35); // Complementary orange
   static const Color primaryBlue = Color(0xFFB5A8FC); // Blue #B5A8FC
-  static const Color darkBlue = Color(0xFF1E40AF);
+  static const Color darkBlue = Color(0xFF4A5D7A); // Slightly darker blue for alternating
   static const Color lightBlue = Color(0xFFDBEAFE);
   static const Color lightGray = Color(0xFFf2f3f7);//#f2f3f7
-  static const Color lightGreen = Color(0xFFD1FAE5);
-  static const Color background = Color(0xFFF9FAFB);
+  static const Color lightOrange = Color(0xFFFFE5D9);
+  static const Color background = Color(0xFFFFFFFF); // White background
   static const Color surface = Color(0xFFFFFFFF);
   static const Color textPrimary = Color(0xFF10110e);
   static const Color textSecondary = Color(0xFF6B7280);
   static const Color border = Color(0xFFE5E7EB);
   static const Color error = Color(0xFFEF4444);
   static const Color warning = Color(0xFFF59E0B);
-  static const Color success = Color(0xFF10B981);
+  static const Color success = Color(0xFFFF6B35);
 
   // Gradient Colors for B5A8FC
   static const Color secondaryLight = Color(0xFFD4D0FF); // Lighter version
@@ -33,7 +33,7 @@ class AppTheme {
       useMaterial3: true,
       fontFamily: 'Inter',
       colorScheme: ColorScheme.light(
-        primary: primaryGreen,
+        primary: primaryOrange,
         secondary: primaryBlue,
         surface: surface,
         background: background,
@@ -77,13 +77,13 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: primaryGreen, width: 2),
+          borderSide: const BorderSide(color: primaryOrange, width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18), // Increased padding
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryGreen,
+          backgroundColor: primaryOrange,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18), // Increased padding
           shape: RoundedRectangleBorder(
@@ -94,7 +94,7 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: surface,
-        selectedItemColor: primaryBlue,
+        selectedItemColor: primaryOrange,
         unselectedItemColor: textSecondary,
         selectedLabelStyle: const TextStyle(
           fontSize: 14, // Increased font size

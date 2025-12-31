@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../models/user.dart';
+import '../widgets/modern_button.dart';
+import '../widgets/modern_text_field.dart';
 import 'home_screen.dart';
+import 'login_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -16,7 +19,6 @@ class _SignupScreenState extends State<SignupScreen> {
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
-  UserType _selectedType = UserType.customer;
 
   @override
   void dispose() {
@@ -29,10 +31,11 @@ class _SignupScreenState extends State<SignupScreen> {
 
   void _handleSignup() {
     if (_formKey.currentState!.validate()) {
+      // Mock signup - create user and navigate to home
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => HomeScreen(userType: _selectedType),
+          builder: (context) => const HomeScreen(userType: UserType.customer),
         ),
       );
     }
@@ -41,12 +44,6 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -55,116 +52,46 @@ class _SignupScreenState extends State<SignupScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Create Account',
-                  style: Theme.of(context).textTheme.displaySmall,
+                const SizedBox(height: 40),
+                // Welcome Back with alternating colors (black and darker blue)
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Welcome ',
+                        style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                              color: Colors.black,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      TextSpan(
+                        text: 'Back',
+                        style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                              color: AppTheme.darkBlue,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Sign up to get started',
+                  'Create your account to get started',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: AppTheme.textSecondary,
                       ),
+                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 32),
-                // User Type Selection
-                Text(
-                  'I am a:',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _selectedType = UserType.customer),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: _selectedType == UserType.customer
-                                ? AppTheme.primaryGreen.withOpacity(0.1)
-                                : AppTheme.background,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: _selectedType == UserType.customer
-                                  ? AppTheme.primaryGreen
-                                  : AppTheme.border,
-                              width: _selectedType == UserType.customer ? 2 : 1,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.person,
-                                color: _selectedType == UserType.customer
-                                    ? AppTheme.primaryGreen
-                                    : AppTheme.textSecondary,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Customer',
-                                style: TextStyle(
-                                  color: _selectedType == UserType.customer
-                                      ? AppTheme.primaryGreen
-                                      : AppTheme.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _selectedType = UserType.driver),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: _selectedType == UserType.driver
-                                ? AppTheme.primaryGreen.withOpacity(0.1)
-                                : AppTheme.background,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: _selectedType == UserType.driver
-                                  ? AppTheme.primaryGreen
-                                  : AppTheme.border,
-                              width: _selectedType == UserType.driver ? 2 : 1,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.local_shipping,
-                                color: _selectedType == UserType.driver
-                                    ? AppTheme.primaryGreen
-                                    : AppTheme.textSecondary,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Driver',
-                                style: TextStyle(
-                                  color: _selectedType == UserType.driver
-                                      ? AppTheme.primaryGreen
-                                      : AppTheme.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
+                const SizedBox(height: 40),
+
+                ModernTextField(
                   controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Full Name',
-                    prefixIcon: Icon(Icons.person_outlined),
-                  ),
+                  label: 'Full Name',
+                  hint: 'Enter your full name',
+                  icon: Icons.person_outlined,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your name';
@@ -172,14 +99,14 @@ class _SignupScreenState extends State<SignupScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
+                const SizedBox(height: 20),
+
+                ModernTextField(
                   controller: _emailController,
+                  label: 'Email Address',
+                  hint: 'Enter your email',
+                  icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your email';
@@ -190,14 +117,14 @@ class _SignupScreenState extends State<SignupScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
+                const SizedBox(height: 20),
+
+                ModernTextField(
                   controller: _phoneController,
+                  label: 'Phone Number',
+                  hint: 'Enter your phone number',
+                  icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone Number',
-                    prefixIcon: Icon(Icons.phone_outlined),
-                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your phone number';
@@ -205,14 +132,14 @@ class _SignupScreenState extends State<SignupScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
+                const SizedBox(height: 20),
+
+                ModernTextField(
                   controller: _passwordController,
+                  label: 'Password',
+                  hint: 'Create a password',
+                  icon: Icons.lock_outlined,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: Icon(Icons.lock_outlined),
-                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter a password';
@@ -223,12 +150,64 @@ class _SignupScreenState extends State<SignupScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 24),
-                SizedBox(
+
+                const SizedBox(height: 32),
+
+                ModernButton(
+                  label: 'Create Account',
+                  onPressed: _handleSignup,
+                  icon: Icons.person_add,
                   width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _handleSignup,
-                    child: const Text('Sign Up'),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Login link
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Already have an account? ',
+                      style: TextStyle(color: AppTheme.textSecondary),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'Sign In',
+                        style: TextStyle(
+                          color: AppTheme.primaryOrange,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                // Continue as guest - tiny 'x' at corner
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const HomeScreen(userType: UserType.customer),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.close, size: 20),
+                    color: AppTheme.textSecondary.withOpacity(0.6),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                   ),
                 ),
               ],

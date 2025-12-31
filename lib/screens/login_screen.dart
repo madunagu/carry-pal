@@ -5,7 +5,10 @@ import '../models/user.dart';
 import '../config/app_config.dart';
 import '../services/auth_service.dart';
 import '../widgets/modern_button.dart';
+import '../widgets/modern_text_field.dart';
 import 'home_screen.dart';
+import 'forgot_password_screen.dart';
+import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -16,30 +19,28 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
-  bool _isEmailLogin = true;
+  final _emailOrPhoneController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   @override
   void dispose() {
-    _emailController.dispose();
-    _phoneController.dispose();
+    _emailOrPhoneController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       // Mock login - determine user type
-      final userType = _emailController.text.contains('driver')
-          ? UserType.driver
-          : UserType.customer;
+      final input = _emailOrPhoneController.text;
+      final userType = input.contains('driver') ? UserType.driver : UserType.customer;
 
       // Create user and save to auth service
       final user = User(
         id: 'U${DateTime.now().millisecondsSinceEpoch}',
-        name: _emailController.text.split('@')[0],
-        email: _emailController.text,
-        phone: _phoneController.text.isNotEmpty ? _phoneController.text : null,
+        name: input.contains('@') ? (input.split('@')[0].isNotEmpty ? input.split('@')[0] : 'User') : 'User',
+        email: input.contains('@') ? input : 'guest@example.com', // Provide default email for phone login
+        phone: input.contains('@') ? null : input,
         type: userType,
       );
 
@@ -56,15 +57,18 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _continueAsGuest() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const HomeScreen(userType: UserType.customer),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -73,119 +77,61 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Welcome Back',
-                  style: Theme.of(context).textTheme.displaySmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Login to continue',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: AppTheme.textSecondary,
-                      ),
-                ),
-                const SizedBox(height: 32),
-                // Toggle between email and phone
-                Container(
-                  decoration: BoxDecoration(
-                    color: AppTheme.background,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.border),
-                  ),
-                  child: Row(
+                const SizedBox(height: 40),
+                // Welcome Back with alternating colors (black and darker blue)
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
                     children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() => _isEmailLogin = true),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              color: _isEmailLogin
-                                  ? AppTheme.primaryGreen
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
+                      TextSpan(
+                        text: 'Welcome ',
+                        style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                              color: Colors.black,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
                             ),
-                            child: Text(
-                              'Email',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: _isEmailLogin
-                                    ? Colors.white
-                                    : AppTheme.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
                       ),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() => _isEmailLogin = false),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              color: !_isEmailLogin
-                                  ? AppTheme.primaryGreen
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
+                      TextSpan(
+                        text: 'Back',
+                        style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                              color: AppTheme.darkBlue,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w700,
                             ),
-                            child: Text(
-                              'Phone',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: !_isEmailLogin
-                                    ? Colors.white
-                                    : AppTheme.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                if (_isEmailLogin)
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email_outlined),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      if (!value.contains('@')) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
-                  )
-                else
-                  TextFormField(
-                    controller: _phoneController,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your phone number';
-                      }
-                      return null;
-                    },
-                  ),
-                const SizedBox(height: 16),
-                TextFormField(
+                const SizedBox(height: 8),
+                Text(
+                  'Sign in to continue your journey',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: AppTheme.textSecondary,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 40),
+
+                ModernTextField(
+                  controller: _emailOrPhoneController,
+                  hint: 'Phone or Email',
+                  icon: Icons.person_outlined,
+                  keyboardType: TextInputType.emailAddress, // Will auto-detect
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your phone or email';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+
+                ModernTextField(
+                  controller: _passwordController,
+                  label: 'Password',
+                  hint: 'Enter your password',
+                  icon: Icons.lock_outlined,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: Icon(Icons.lock_outlined),
-                  ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your password';
@@ -193,22 +139,71 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _handleLogin,
-                    child: const Text('Login'),
+
+                const SizedBox(height: 16),
+
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ForgotPasswordScreen(),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'Forgot Password?',
+                      style: TextStyle(
+                        color: AppTheme.primaryOrange,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () {
-                    // Handle forgot password
-                  },
-                  child: const Text('Forgot Password?'),
-                ),
+
                 const SizedBox(height: 24),
+
+                ModernButton(
+                  label: 'Sign In',
+                  onPressed: _handleLogin,
+                  icon: Icons.login,
+                  width: double.infinity,
+                ),
+
+                const SizedBox(height: 16),
+
+                // Sign up link
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Don't have an account? ",
+                      style: TextStyle(color: AppTheme.textSecondary),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SignupScreen(),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'Sign Up',
+                        style: TextStyle(
+                          color: AppTheme.primaryOrange,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
                 // Divider
                 Row(
                   children: [
@@ -223,7 +218,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     Expanded(child: Divider(color: AppTheme.border)),
                   ],
                 ),
+
                 const SizedBox(height: 24),
+
                 // Google Sign In Button
                 ModernButton(
                   label: 'Continue with Google',
@@ -233,6 +230,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   width: double.infinity,
                   backgroundColor: Colors.white,
                   textColor: AppTheme.textPrimary,
+                ),
+
+                const SizedBox(height: 24),
+
+                // Continue as guest - tiny 'x' at corner
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    onPressed: _continueAsGuest,
+                    icon: const Icon(Icons.close, size: 20),
+                    color: AppTheme.textSecondary.withOpacity(0.6),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
                 ),
               ],
             ),

@@ -83,24 +83,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             left: 0,
             right: 0,
             child: Container(
-              padding: const EdgeInsets.all(24),
-              child: _currentPage == _totalPages - 1
-                  ? ModernButton(
-                      label: 'Get Started',
-                      onPressed: _completeOnboarding,
-                      width: double.infinity,
-                      backgroundColor: AppTheme.primaryBlue,
-                      icon: Icons.arrow_forward,
-                    )
-                  : SlideToContinueButton(
-                      onPressed: () {
-                        _pageController.nextPage(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                        );
-                      },
-                    ),
-            ),
+                padding: const EdgeInsets.all(24),
+                // child: _currentPage == _totalPages - 1
+                child: ModernButton(
+                  label: 'Get Started',
+                  onPressed: _completeOnboarding,
+                  width: double.infinity,
+                  backgroundColor: AppTheme.primaryBlue,
+                  icon: Icons.arrow_forward,
+                )
+                // child: SlideToContinueButton(
+                //   onPressed: () {
+                //     _pageController.nextPage(
+                //       duration: const Duration(milliseconds: 300),
+                //       curve: Curves.easeInOut,
+                //     );
+                //   },
+                // ),
+                ),
           ),
         ],
       ),

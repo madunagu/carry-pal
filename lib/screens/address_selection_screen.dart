@@ -95,7 +95,7 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
           Polyline(
             polylineId: const PolylineId('route'),
             points: [_pickupLocation!, _dropoffLocation!],
-            color: AppTheme.primaryGreen,
+            color: AppTheme.primaryOrange,
             width: 4,
           ),
         );
@@ -213,7 +213,7 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
                       controller: _pickupController,
                       decoration: InputDecoration(
                         labelText: 'Pickup Address',
-                        prefixIcon: const Icon(Icons.location_on, color: AppTheme.primaryGreen),
+                        prefixIcon: const Icon(Icons.location_on, color: AppTheme.primaryOrange),
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.map),
                           onPressed: () => _selectLocation(true),

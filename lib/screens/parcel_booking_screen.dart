@@ -238,7 +238,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                       }
                     });
                   },
-                  activeColor: AppTheme.primaryGreen,
+                  activeColor: AppTheme.primaryOrange,
                 ),
               ),
               const SizedBox(height: 16),
@@ -247,8 +247,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 controller: _senderNameController,
                 label: 'Your Name',
                 hint: 'Enter your full name',
-                type: TextFieldType.text,
-                prefixIcon: Icons.person_outlined,
+                icon: Icons.person_outlined,
                 enabled: !_useMyDetails,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -263,8 +262,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 controller: _recipientNameController,
                 label: 'Recipient Name',
                 hint: 'Enter recipient full name',
-                type: TextFieldType.text,
-                prefixIcon: Icons.person_outlined,
+                icon: Icons.person_outlined,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter recipient name';
@@ -311,7 +309,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.location_on,
-                          color: AppTheme.primaryGreen),
+                          color: AppTheme.primaryOrange),
                       title: const Text('Pickup Address'),
                       subtitle: Text(_pickupLocation!['address'] ?? ''),
                     ),
@@ -332,8 +330,8 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 controller: _recipientPhoneController,
                 label: 'Recipient Phone',
                 hint: 'Enter phone number',
-                type: TextFieldType.phone,
-                prefixIcon: Icons.phone_outlined,
+                icon: Icons.phone_outlined,
+                keyboardType: TextInputType.phone,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter recipient phone';
@@ -420,7 +418,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                     });
                     _calculateCost();
                   },
-                  activeColor: AppTheme.primaryGreen,
+                  activeColor: AppTheme.primaryOrange,
                 ),
               ),
               const SizedBox(height: 24),
@@ -434,8 +432,8 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 controller: _recipientPhoneController,
                 label: 'Recipient Phone',
                 hint: 'Enter phone number',
-                type: TextFieldType.phone,
-                prefixIcon: Icons.phone_outlined,
+                icon: Icons.phone_outlined,
+                keyboardType: TextInputType.phone,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter recipient phone';
@@ -473,12 +471,12 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                           children: [
                             Text(
                               'Batch Savings',
-                              style: TextStyle(color: AppTheme.primaryGreen),
+                              style: TextStyle(color: AppTheme.primaryOrange),
                             ),
                             Text(
                               '-\$${_batchSavings.toStringAsFixed(2)}',
                               style: TextStyle(
-                                color: AppTheme.primaryGreen,
+                                color: AppTheme.primaryOrange,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -499,7 +497,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                                 .textTheme
                                 .titleLarge
                                 ?.copyWith(
-                                  color: AppTheme.primaryGreen,
+                                  color: AppTheme.primaryOrange,
                                   fontWeight: FontWeight.bold,
                                 ),
                           ),
@@ -535,11 +533,11 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.primaryGreen.withOpacity(0.1)
+              ? AppTheme.primaryOrange.withOpacity(0.1)
               : AppTheme.background,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? AppTheme.primaryGreen : AppTheme.border,
+            color: isSelected ? AppTheme.primaryOrange : AppTheme.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -547,7 +545,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
+            color: isSelected ? AppTheme.primaryOrange : AppTheme.textSecondary,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
@@ -571,11 +569,11 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.primaryGreen.withOpacity(0.1)
+              ? AppTheme.primaryOrange.withOpacity(0.1)
               : AppTheme.background,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppTheme.primaryGreen : AppTheme.border,
+            color: isSelected ? AppTheme.primaryOrange : AppTheme.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -584,7 +582,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
             Icon(
               icon,
               color:
-                  isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
+                  isSelected ? AppTheme.primaryOrange : AppTheme.textSecondary,
               size: 24,
             ),
             const SizedBox(height: 8),
@@ -592,7 +590,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
               label,
               style: TextStyle(
                 color:
-                    isSelected ? AppTheme.primaryGreen : AppTheme.textSecondary,
+                    isSelected ? AppTheme.primaryOrange : AppTheme.textSecondary,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 fontSize: 12,
               ),

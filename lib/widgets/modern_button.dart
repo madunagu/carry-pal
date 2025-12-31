@@ -107,28 +107,71 @@ class ModernButton extends StatelessWidget {
     final buttonStyle = _getButtonStyle();
     final textStyle = _getTextStyle();
 
-    Widget buttonContent = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (isLoading)
-          const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+    Widget buttonContent;
+
+    // Use SlideToContinueButton style for primary buttons with icons
+    if (type == ButtonType.primary && icon != null && !isLoading) {
+      buttonContent = Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
             ),
-          )
-        else ...[
-          if (icon != null) ...[
-            Icon(icon, size: 20),
-            const SizedBox(width: 8),
-          ],
-          Text(label, style: textStyle),
+            child: Icon(
+              icon,
+              color: Colors.black,
+              size: 18,
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF4D486D),
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const Icon(
+            Icons.keyboard_double_arrow_right_rounded,
+            color: Color(0xFF5A5486),
+            size: 18,
+          ),
+          const SizedBox(width: 18),
         ],
-      ],
-    );
+      );
+    } else {
+      // Default layout for other button types
+      buttonContent = Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (isLoading)
+            const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            )
+          else ...[
+            if (icon != null) ...[
+              Icon(icon, size: 20),
+              const SizedBox(width: 8),
+            ],
+            Text(label, style: textStyle),
+          ],
+        ],
+      );
+    }
 
     if (width != null) {
       buttonContent = SizedBox(width: width, child: buttonContent);
@@ -145,27 +188,19 @@ class ModernButton extends StatelessWidget {
     switch (type) {
       case ButtonType.primary:
         return ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppTheme.primaryGreen,
+          backgroundColor: backgroundColor ?? const Color(0xFFB6ABE7), // SlideToContinueButton color
           foregroundColor: textColor ?? Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.all(4), // Match SlideToContinueButton padding
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(70), // Match SlideToContinueButton radius
           ),
           elevation: 0,
-          shadowColor:
-              (backgroundColor ?? AppTheme.primaryGreen).withOpacity(0.3),
+          shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
-        ).copyWith(
-          elevation: MaterialStateProperty.resolveWith<double>((states) {
-            if (states.contains(MaterialState.pressed)) {
-              return 2;
-            }
-            return 4;
-          }),
         );
       case ButtonType.secondary:
         return ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppTheme.primaryBlue,
+          backgroundColor: backgroundColor ?? AppTheme.primaryOrange,
           foregroundColor: textColor ?? Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
@@ -173,7 +208,7 @@ class ModernButton extends StatelessWidget {
           ),
           elevation: 0,
           shadowColor:
-              (backgroundColor ?? AppTheme.primaryBlue).withOpacity(0.3),
+              (backgroundColor ?? AppTheme.primaryOrange).withOpacity(0.3),
           surfaceTintColor: Colors.transparent,
         ).copyWith(
           elevation: MaterialStateProperty.resolveWith<double>((states) {
@@ -186,12 +221,12 @@ class ModernButton extends StatelessWidget {
       case ButtonType.outline:
         return ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
-          foregroundColor: textColor ?? AppTheme.primaryGreen,
+          foregroundColor: textColor ?? AppTheme.primaryOrange,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: backgroundColor ?? AppTheme.primaryGreen,
+              color: backgroundColor ?? AppTheme.primaryOrange,
               width: 2,
             ),
           ),
@@ -202,7 +237,7 @@ class ModernButton extends StatelessWidget {
       case ButtonType.text:
         return ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
-          foregroundColor: textColor ?? AppTheme.primaryGreen,
+          foregroundColor: textColor ?? AppTheme.primaryOrange,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -220,7 +255,7 @@ class ModernButton extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: textColor ??
           (type == ButtonType.outline || type == ButtonType.text
-              ? AppTheme.primaryGreen
+              ? AppTheme.primaryOrange
               : Colors.white),
     );
   }

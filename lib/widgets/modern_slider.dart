@@ -58,7 +58,7 @@ class _ModernSliderState extends State<ModernSlider> {
               Text(
                 _currentValue.toStringAsFixed(0),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppTheme.primaryGreen,
+                      color: AppTheme.primaryOrange,
                       fontWeight: FontWeight.bold,
                     ),
               ),
@@ -68,11 +68,11 @@ class _ModernSliderState extends State<ModernSlider> {
         ],
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: widget.activeColor ?? AppTheme.primaryGreen,
+            activeTrackColor: widget.activeColor ?? AppTheme.primaryOrange,
             inactiveTrackColor:
                 widget.inactiveColor ?? AppTheme.border,
-            thumbColor: widget.activeColor ?? AppTheme.primaryGreen,
-            overlayColor: (widget.activeColor ?? AppTheme.primaryGreen)
+            thumbColor: widget.activeColor ?? AppTheme.primaryOrange,
+            overlayColor: (widget.activeColor ?? AppTheme.primaryOrange)
                 .withOpacity(0.1),
             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
             trackHeight: 4,

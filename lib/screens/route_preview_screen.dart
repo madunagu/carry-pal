@@ -20,7 +20,7 @@ class RoutePreviewScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppTheme.primaryGreen.withOpacity(0.1),
+              color: AppTheme.primaryOrange.withOpacity(0.1),
               border: Border(
                 bottom: BorderSide(color: AppTheme.border),
               ),
@@ -111,11 +111,11 @@ class RoutePreviewScreen extends StatelessWidget {
                   ),
                   child: ExpansionTile(
                     leading: CircleAvatar(
-                      backgroundColor: AppTheme.primaryGreen.withOpacity(0.1),
+                      backgroundColor: AppTheme.primaryOrange.withOpacity(0.1),
                       child: Text(
                         '${stop.stopNumber}',
                         style: const TextStyle(
-                          color: AppTheme.primaryGreen,
+                          color: AppTheme.primaryOrange,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -184,14 +184,14 @@ class RoutePreviewScreen extends StatelessWidget {
   Widget _buildRouteStat(IconData icon, String value, String label) {
     return Column(
       children: [
-        Icon(icon, color: AppTheme.primaryGreen, size: 24),
+        Icon(icon, color: AppTheme.primaryOrange, size: 24),
         const SizedBox(height: 4),
         Text(
           value,
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppTheme.primaryGreen,
+            color: AppTheme.primaryOrange,
           ),
         ),
         Text(

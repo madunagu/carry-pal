@@ -127,13 +127,13 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                       Icon(
                         Icons.location_on,
                         size: 48,
-                        color: AppTheme.primaryGreen,
+                        color: AppTheme.primaryOrange,
                       ),
                       Container(
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryGreen,
+                          color: AppTheme.primaryOrange,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -165,7 +165,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                     children: [
                       Icon(
                         Icons.location_on,
-                        color: AppTheme.primaryGreen,
+                        color: AppTheme.primaryOrange,
                       ),
                       const SizedBox(width: 8),
                       Expanded(

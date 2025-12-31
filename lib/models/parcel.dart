@@ -11,6 +11,7 @@ class Parcel {
   final bool isUrgent;
   final DeliveryType deliveryType;
   final String? batchId;
+  final String? description;
   final double? latitude;
   final double? longitude;
   final DateTime createdAt;
@@ -34,6 +35,7 @@ class Parcel {
     this.isUrgent = false,
     this.deliveryType = DeliveryType.standard,
     this.batchId,
+    this.description,
     this.latitude,
     this.longitude,
     required this.createdAt,

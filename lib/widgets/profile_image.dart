@@ -80,10 +80,10 @@ class ProfileImage extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: backgroundColor ?? AppTheme.primaryGreen.withOpacity(0.1),
+        color: backgroundColor ?? AppTheme.primaryOrange.withOpacity(0.1),
         shape: BoxShape.circle,
         border: Border.all(
-          color: AppTheme.primaryGreen.withOpacity(0.3),
+          color: AppTheme.primaryOrange.withOpacity(0.3),
           width: 2,
         ),
       ),
@@ -91,7 +91,7 @@ class ProfileImage extends StatelessWidget {
         child: Text(
           _getInitials(),
           style: TextStyle(
-            color: AppTheme.primaryGreen,
+            color: AppTheme.primaryOrange,
             fontSize: size * 0.4,
             fontWeight: FontWeight.bold,
           ),

@@ -161,7 +161,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                   Container(
                     width: 50,
                     height: 50,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
                       boxShadow: [
@@ -173,7 +173,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                       ],
                     ),
                     child: IconButton(
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.message_outlined,
                         color: AppTheme.primaryBlue,
                       ),
@@ -181,8 +181,9 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => MessagesScreen(
-                              driverName: 'Mike Driver',
+                            builder: (context) => ChatScreen(
+                              driverName: widget.parcel.driverName ?? 'Mike Driver',
+                              driverImageUrl: widget.parcel.driverImageUrl,
                               parcelId: widget.parcel.id,
                             ),
                           ),
@@ -199,7 +200,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
               draggable: true,
               minHeight: MediaQuery.of(context).size.height * 0.4,
               maxHeight: MediaQuery.of(context).size.height * 0.95,
-              initialHeightFraction: 0.5, // Start at 50% height (showing map)
+              initialHeightFraction: 0.4, // Start at 40% height (showing map, clearly collapsed)
               backgroundColor: AppTheme.surface,
               scrollController: _scrollController,
               onExpansionChanged: (isExpanded) {
@@ -209,6 +210,8 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
               },
               child: SingleChildScrollView(
                 controller: _scrollController,
+                // reverse: true,
+                // physics: const NeverScrollableScrollPhysics(),
                 physics: _isSheetExpanded
                     ? const AlwaysScrollableScrollPhysics()
                     : const NeverScrollableScrollPhysics(),
@@ -226,7 +229,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                         ),
                         if (widget.parcel.isUrgent) ...[
                           const SizedBox(width: 10),
-                          StatusBadge(
+                          const StatusBadge(
                             label: 'Urgent',
                             color: AppTheme.error,
                             icon: Icons.priority_high,
@@ -234,7 +237,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                         ],
                         if (widget.parcel.batchId != null) ...[
                           const SizedBox(width: 10),
-                          StatusBadge(
+                          const StatusBadge(
                             label: 'Batched',
                             color: AppTheme.primaryBlue,
                             icon: Icons.inventory_2,
@@ -319,7 +322,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
             width: 140, // Increased width
             child: Text(
               label,
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppTheme.textSecondary,
                 fontSize: 16, // Larger
                 fontWeight: FontWeight.w500,
@@ -376,7 +379,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: item.isCompleted
-                        ? AppTheme.primaryGreen
+                        ? AppTheme.primaryOrange
                         : AppTheme.border,
                   ),
                   child: item.isCompleted
@@ -392,7 +395,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                     width: 3, // Thicker
                     height: 50, // Longer
                     color: item.isCompleted
-                        ? AppTheme.primaryGreen
+                        ? AppTheme.primaryOrange
                         : AppTheme.border,
                   ),
               ],
@@ -414,7 +417,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                     const SizedBox(height: 4),
                     Text(
                       _formatDateTime(item.time),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: AppTheme.textSecondary,
                         fontSize: 14, // Larger
                       ),

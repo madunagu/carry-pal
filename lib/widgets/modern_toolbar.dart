@@ -1,4 +1,5 @@
 import 'package:carry_pall/screens/notifications_screen.dart';
+import 'package:carry_pall/screens/messages_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../models/user.dart';
@@ -46,7 +47,7 @@ class ModernToolbar extends StatelessWidget implements PreferredSizeWidget {
                   icon: const Icon(Icons.login, size: 18),
                   label: const Text('Login'),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppTheme.primaryGreen,
+                    foregroundColor: AppTheme.primaryOrange,
                   ),
                 ),
         ),
@@ -71,28 +72,55 @@ class ModernToolbar extends StatelessWidget implements PreferredSizeWidget {
           ],
         ),
         const Spacer(),
-        Container(
-            height: 50,
-            width: 50,
-            decoration: const BoxDecoration(
-              color: AppTheme.lightGray,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              style: const ButtonStyle(
-                alignment: Alignment.center,
-                // iconSize: MaterialStateProperty(24),
+        Row(
+          children: [
+            Container(
+              height: 50,
+              width: 50,
+              decoration: const BoxDecoration(
+                color: AppTheme.lightGray,
+                shape: BoxShape.circle,
               ),
-              icon: const Icon(Icons.notifications_outlined),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const NotificationsScreen(),
-                  ),
-                );
-              },
-            ))
+              child: IconButton(
+                style: const ButtonStyle(
+                  alignment: Alignment.center,
+                ),
+                icon: const Icon(Icons.message_outlined),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const MessagesScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              height: 50,
+              width: 50,
+              decoration: const BoxDecoration(
+                color: AppTheme.lightGray,
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                style: const ButtonStyle(
+                  alignment: Alignment.center,
+                ),
+                icon: const Icon(Icons.notifications_outlined),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const NotificationsScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        )
       ]),
     );
   }

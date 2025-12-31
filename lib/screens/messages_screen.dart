@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/profile_image.dart';
+import '../data/mock_data.dart';
+import '../models/parcel.dart';
 
 class Message {
   final String id;
@@ -9,6 +11,7 @@ class Message {
   final String message;
   final DateTime timestamp;
   final bool isFromDriver;
+  final String? parcelId;
 
   Message({
     required this.id,
@@ -17,15 +20,324 @@ class Message {
     required this.message,
     required this.timestamp,
     required this.isFromDriver,
+    this.parcelId,
+  });
+}
+
+class Conversation {
+  final String driverId;
+  final String driverName;
+  final String? driverImageUrl;
+  final String? parcelId;
+  final String lastMessage;
+  final DateTime lastMessageTime;
+  final int unreadCount;
+  final bool hasPackageInTransit;
+
+  Conversation({
+    required this.driverId,
+    required this.driverName,
+    this.driverImageUrl,
+    this.parcelId,
+    required this.lastMessage,
+    required this.lastMessageTime,
+    this.unreadCount = 0,
+    this.hasPackageInTransit = false,
   });
 }
 
 class MessagesScreen extends StatefulWidget {
+  const MessagesScreen({super.key});
+
+  @override
+  State<MessagesScreen> createState() => _MessagesScreenState();
+}
+
+class _MessagesScreenState extends State<MessagesScreen> {
+  late List<Conversation> _conversations;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadConversations();
+  }
+
+  void _loadConversations() {
+    // Create conversations from parcels that have drivers assigned
+    final parcelsWithDrivers = MockData.mockParcels
+        .where((parcel) => parcel.driverName != null)
+        .toList();
+
+    _conversations = parcelsWithDrivers.map((parcel) {
+      final hasPackageInTransit = parcel.status == ParcelStatus.inTransit ||
+                                  parcel.status == ParcelStatus.pickedUp;
+
+      return Conversation(
+        driverId: parcel.driverId ?? 'unknown',
+        driverName: parcel.driverName ?? 'Unknown Driver',
+        driverImageUrl: parcel.driverImageUrl,
+        parcelId: parcel.id,
+        lastMessage: _getLastMessageForParcel(parcel),
+        lastMessageTime: parcel.createdAt,
+        unreadCount: hasPackageInTransit ? 1 : 0,
+        hasPackageInTransit: hasPackageInTransit,
+      );
+    }).toList();
+
+    // Add some additional conversations for demo
+    _conversations.addAll([
+      Conversation(
+        driverId: 'driver_1',
+        driverName: 'Sarah Johnson',
+        driverImageUrl: null,
+        parcelId: null,
+        lastMessage: 'Your parcel has been delivered successfully!',
+        lastMessageTime: DateTime.now().subtract(const Duration(days: 2)),
+        unreadCount: 0,
+        hasPackageInTransit: false,
+      ),
+      Conversation(
+        driverId: 'driver_2',
+        driverName: 'Tom Wilson',
+        driverImageUrl: null,
+        parcelId: null,
+        lastMessage: 'Package is out for delivery',
+        lastMessageTime: DateTime.now().subtract(const Duration(hours: 5)),
+        unreadCount: 0,
+        hasPackageInTransit: false,
+      ),
+    ]);
+  }
+
+  String _getLastMessageForParcel(Parcel parcel) {
+    switch (parcel.status) {
+      case ParcelStatus.pending:
+        return 'Your parcel is being prepared for pickup.';
+      case ParcelStatus.batched:
+        return 'Your parcel has been batched with others for efficient delivery.';
+      case ParcelStatus.pickedUp:
+        return 'I\'ve picked up your parcel and I\'m on my way!';
+      case ParcelStatus.inTransit:
+        return 'Your parcel is now in transit to the delivery address.';
+      case ParcelStatus.delivered:
+        return 'Your parcel has been delivered successfully!';
+      case ParcelStatus.delayed:
+        return 'There\'s a slight delay with your delivery.';
+      default:
+        return 'Your parcel is being processed.';
+    }
+  }
+
+  String _formatTime(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+
+    if (difference.inDays > 0) {
+      return '${difference.inDays}d ago';
+    } else if (difference.inHours > 0) {
+      return '${difference.inHours}h ago';
+    } else if (difference.inMinutes > 0) {
+      return '${difference.inMinutes}m ago';
+    } else {
+      return 'Just now';
+    }
+  }
+
+  void _openConversation(Conversation conversation) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ChatScreen(
+          driverName: conversation.driverName,
+          driverImageUrl: conversation.driverImageUrl,
+          parcelId: conversation.parcelId,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Messages',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
+              ),
+        ),
+        centerTitle: true,
+      ),
+      body: _conversations.isEmpty
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.message_outlined,
+                    size: 64,
+                    color: AppTheme.textSecondary.withOpacity(0.5),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'No messages yet',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: AppTheme.textSecondary,
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Messages from your delivery drivers will appear here',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppTheme.textSecondary,
+                        ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _conversations.length,
+              itemBuilder: (context, index) {
+                final conversation = _conversations[index];
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: InkWell(
+                    onTap: () => _openConversation(conversation),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          // Driver Avatar
+                          Stack(
+                            children: [
+                              ProfileImage(
+                                imageUrl: conversation.driverImageUrl,
+                                initials: conversation.driverName
+                                    .split(' ')
+                                    .map((name) => name[0])
+                                    .take(2)
+                                    .join('')
+                                    .toUpperCase(),
+                                size: 50,
+                              ),
+                              if (conversation.hasPackageInTransit)
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    width: 20,
+                                    height: 20,
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.primaryOrange,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.local_shipping,
+                                      color: Colors.white,
+                                      size: 12,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(width: 16),
+                          // Message Content
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        conversation.driverName,
+                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                    ),
+                                    Text(
+                                      _formatTime(conversation.lastMessageTime),
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                            color: AppTheme.textSecondary,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    if (conversation.hasPackageInTransit)
+                                      Container(
+                                        margin: const EdgeInsets.only(right: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.primaryOrange.withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          'In Transit',
+                                          style: TextStyle(
+                                            color: AppTheme.primaryOrange,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    Expanded(
+                                      child: Text(
+                                        conversation.lastMessage,
+                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                              color: AppTheme.textSecondary,
+                                            ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Unread indicator
+                          if (conversation.unreadCount > 0)
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+class ChatScreen extends StatefulWidget {
   final String? driverName;
   final String? driverImageUrl;
   final String? parcelId;
 
-  const MessagesScreen({
+  const ChatScreen({
     super.key,
     this.driverName,
     this.driverImageUrl,
@@ -33,13 +345,13 @@ class MessagesScreen extends StatefulWidget {
   });
 
   @override
-  State<MessagesScreen> createState() => _MessagesScreenState();
+  State<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _MessagesScreenState extends State<MessagesScreen> {
+class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  
+
   final List<Message> _messages = [
     Message(
       id: '1',
@@ -48,6 +360,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       message: 'Hello! I\'m on my way to pick up your parcel. ETA: 15 minutes.',
       timestamp: DateTime.now().subtract(const Duration(hours: 2)),
       isFromDriver: true,
+      parcelId: null,
     ),
     Message(
       id: '2',
@@ -56,6 +369,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       message: 'I\'ve picked up your parcel and I\'m heading to the delivery location now.',
       timestamp: DateTime.now().subtract(const Duration(hours: 1)),
       isFromDriver: true,
+      parcelId: null,
     ),
     Message(
       id: '3',
@@ -64,6 +378,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       message: 'Thanks for the update!',
       timestamp: DateTime.now().subtract(const Duration(minutes: 30)),
       isFromDriver: false,
+      parcelId: null,
     ),
     Message(
       id: '4',
@@ -72,6 +387,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       message: 'I\'ve arrived at the delivery location. Please let me know if you\'re available.',
       timestamp: DateTime.now().subtract(const Duration(minutes: 10)),
       isFromDriver: true,
+      parcelId: null,
     ),
   ];
 
@@ -97,6 +413,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           message: _messageController.text.trim(),
           timestamp: DateTime.now(),
           isFromDriver: false,
+          parcelId: widget.parcelId,
         ),
       );
     });
@@ -203,7 +520,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                 decoration: BoxDecoration(
                                   color: isDriver
                                       ? AppTheme.background
-                                      : AppTheme.primaryGreen,
+                                      : AppTheme.primaryOrange,
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text(
@@ -275,9 +592,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   IconButton(
                     onPressed: _sendMessage,
                     icon: const Icon(Icons.send),
-                    color: AppTheme.primaryGreen,
+                    color: AppTheme.primaryOrange,
                     style: IconButton.styleFrom(
-                      backgroundColor: AppTheme.primaryGreen.withOpacity(0.1),
+                      backgroundColor: AppTheme.primaryOrange.withOpacity(0.1),
                       padding: const EdgeInsets.all(12),
                     ),
                   ),

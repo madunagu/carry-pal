@@ -6,7 +6,6 @@ import '../models/parcel.dart';
 import '../models/route.dart';
 import '../data/mock_data.dart';
 import '../widgets/parcel_card.dart';
-import '../widgets/profile_image.dart';
 import '../services/auth_service.dart';
 import 'parcel_booking_screen.dart';
 import 'parcel_details_screen.dart';
@@ -14,9 +13,7 @@ import 'route_preview_screen.dart';
 import 'profile_screen.dart';
 import 'driver_live_map_screen.dart';
 import 'pickup_timeline_screen.dart';
-import 'notifications_screen.dart';
 import 'history_screen.dart';
-import 'login_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final UserType userType;
@@ -61,20 +58,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: ModernToolbar(
-          isLoggedIn: _isLoggedIn,
-          currentUser: _currentUser,
-          isCustomer: isCustomer,
-          checkAuthStatus: _checkAuthStatus),
+        isLoggedIn: _isLoggedIn,
+        currentUser: _currentUser,
+        isCustomer: isCustomer,
+        checkAuthStatus: _checkAuthStatus,
+      ),
       body: _selectedIndex == 0
           ? _buildHomeContent(isCustomer, isDriver)
           : _selectedIndex == 1
               ? _buildHistoryContent(isCustomer, isDriver)
               : const ProfileScreen(),
       bottomNavigationBar: BottomNavigationBar(
+        selectedLabelStyle: const TextStyle(
+          fontFamily: 'Poppins',
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontFamily: 'Poppins',
+        ),
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
-        selectedItemColor: AppTheme.primaryGreen,
-        unselectedItemColor: AppTheme.textSecondary,
+        selectedItemColor: const Color(0XFF6C6C6C),
+        unselectedItemColor: const Color(0XFFACACAC),
         items: [
           const BottomNavigationBarItem(
             icon: Icon(Icons.home),
@@ -100,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 );
               },
-              backgroundColor: AppTheme.primaryGreen,
+              backgroundColor: AppTheme.primaryOrange,
               child: const Icon(Icons.add, color: Colors.white),
             )
           : null,
@@ -152,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: _buildStatCard(
                       'Batched',
                       batchedParcels.length.toString(),
-                      AppTheme.primaryGreen,
+                      AppTheme.primaryOrange,
                       Icons.check_circle,
                     ),
                   ),
@@ -170,11 +174,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             // Pending Parcels Section
             if (pendingParcels.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
                   'Pending Batching',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: TextStyle(color: Color(0XFF6A6A6A),fontWeight: FontWeight.w500,fontSize: 18),
                 ),
               ),
               const SizedBox(height: 8),
@@ -283,13 +287,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryGreen.withOpacity(0.1),
+                          color: AppTheme.primaryOrange.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'Active',
                           style: TextStyle(
-                            color: AppTheme.primaryGreen,
+                            color: AppTheme.primaryOrange,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -311,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: _buildRouteStat(
                           Icons.route,
                           '${activeRoute.totalDistance.toStringAsFixed(1)} km',
-                          AppTheme.primaryGreen,
+                          AppTheme.primaryOrange,
                         ),
                       ),
                       Expanded(
@@ -353,7 +357,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primaryGreen,
+                            backgroundColor: AppTheme.primaryOrange,
                           ),
                           child: const Text('Live Map'),
                         ),
@@ -377,11 +381,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppTheme.primaryGreen.withOpacity(0.1),
+                    backgroundColor: AppTheme.primaryOrange.withOpacity(0.1),
                     child: Text(
                       '${stop.stopNumber}',
                       style: const TextStyle(
-                        color: AppTheme.primaryGreen,
+                        color: AppTheme.primaryOrange,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
