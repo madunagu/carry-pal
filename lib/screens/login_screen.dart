@@ -80,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 40),
                 // Welcome Back with alternating colors (black and darker blue)
                 RichText(
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.left,
                   text: TextSpan(
                     children: [
                       TextSpan(
@@ -94,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextSpan(
                         text: 'Back',
                         style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                              color: AppTheme.darkBlue,
+                              color: AppTheme.primaryBlue,
                               fontSize: 32,
                               fontWeight: FontWeight.w700,
                             ),
@@ -108,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: AppTheme.textSecondary,
                       ),
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.left,
                 ),
                 const SizedBox(height: 40),
 
