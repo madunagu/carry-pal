@@ -6,9 +6,12 @@ import '../models/parcel.dart';
 import '../models/route.dart';
 import '../data/mock_data.dart';
 import '../widgets/parcel_card.dart';
+import '../widgets/modern_bottom_nav.dart';
+import '../widgets/creative_action_button.dart';
 import '../services/auth_service.dart';
 import 'parcel_booking_screen.dart';
 import 'parcel_details_screen.dart';
+import 'delivery_review_screen.dart';
 import 'route_preview_screen.dart';
 import 'profile_screen.dart';
 import 'driver_live_map_screen.dart';
@@ -67,47 +70,29 @@ class _HomeScreenState extends State<HomeScreen> {
           ? _buildHomeContent(isCustomer, isDriver)
           : _selectedIndex == 1
               ? _buildHistoryContent(isCustomer, isDriver)
-              : const ProfileScreen(),
-      bottomNavigationBar: BottomNavigationBar(
-        selectedLabelStyle: const TextStyle(
-          fontFamily: 'Poppins',
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontFamily: 'Poppins',
-        ),
+              : _buildProfileContent(),
+      bottomNavigationBar: ModernBottomNav(
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
-        selectedItemColor: const Color(0XFF6C6C6C),
-        unselectedItemColor: const Color(0XFFACACAC),
-        items: [
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(isCustomer ? Icons.history : Icons.route),
-            label: isCustomer ? 'History' : 'Routes',
-          ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+        isCustomer: isCustomer,
       ),
       floatingActionButton: isCustomer
-          ? FloatingActionButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ParcelBookingScreen(),
-                  ),
-                );
-              },
-              backgroundColor: AppTheme.primaryOrange,
-              child: const Icon(Icons.add, color: Colors.white),
+          ? Container(
+              margin: const EdgeInsets.only(bottom: 90), // Above the bottom nav
+              child: CreativeActionButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ParcelBookingScreen(),
+                    ),
+                  );
+                },
+                isExtended: true,
+              ),
             )
           : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 
@@ -118,6 +103,25 @@ class _HomeScreenState extends State<HomeScreen> {
       return _buildDriverHome();
     }
     return const SizedBox();
+  }
+
+  Widget _buildProfileContent() {
+    if (!_isLoggedIn) {
+      // Redirect to create delivery for non-logged in users
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const ParcelBookingScreen(),
+          ),
+        ).then((_) {
+          // After returning from parcel booking, redirect to login
+          Navigator.pushNamed(context, '/login');
+        });
+      });
+      return const SizedBox(); // Return empty while redirecting
+    }
+    return const ProfileScreen();
   }
 
   Widget _buildCustomerHome() {
@@ -156,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: _buildStatCard(
                       'Batched',
                       batchedParcels.length.toString(),
-                      AppTheme.primaryOrange,
+                      AppTheme.primary,
                       Icons.check_circle,
                     ),
                   ),
@@ -238,15 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   .map(
                     (parcel) => ParcelCard(
                       parcel: parcel,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                ParcelDetailsScreen(parcel: parcel),
-                          ),
-                        );
-                      },
+                      onTap: () => _navigateToParcelScreen(parcel),
                     ),
                   ),
             ],
@@ -287,13 +283,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryOrange.withOpacity(0.1),
+                          color: AppTheme.primary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'Active',
                           style: TextStyle(
-                            color: AppTheme.primaryOrange,
+                            color: AppTheme.primary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -315,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: _buildRouteStat(
                           Icons.route,
                           '${activeRoute.totalDistance.toStringAsFixed(1)} km',
-                          AppTheme.primaryOrange,
+                          AppTheme.primary,
                         ),
                       ),
                       Expanded(
@@ -357,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primaryOrange,
+                            backgroundColor: AppTheme.primary,
                           ),
                           child: const Text('Live Map'),
                         ),
@@ -381,11 +377,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppTheme.primaryOrange.withOpacity(0.1),
+                    backgroundColor: AppTheme.primary.withOpacity(0.1),
                     child: Text(
                       '${stop.stopNumber}',
                       style: const TextStyle(
-                        color: AppTheme.primaryOrange,
+                        color: AppTheme.primary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -467,6 +463,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildHistoryContent(bool isCustomer, bool isDriver) {
     if (isCustomer) {
+      if (!_isLoggedIn) {
+        // Redirect to create delivery for non-logged in customers
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ParcelBookingScreen(),
+            ),
+          ).then((_) {
+            // After returning from parcel booking, redirect to login
+            Navigator.pushNamed(context, '/login');
+          });
+        });
+        return const SizedBox(); // Return empty while redirecting
+      }
       return const HistoryScreen();
     } else {
       // Driver: Show pickup timeline
@@ -480,6 +491,26 @@ class _HomeScreenState extends State<HomeScreen> {
         parcels: parcels,
         batch:
             MockData.mockBatches.isNotEmpty ? MockData.mockBatches.first : null,
+      );
+    }
+  }
+
+  void _navigateToParcelScreen(Parcel parcel) {
+    if (parcel.status == ParcelStatus.delivered) {
+      // Navigate to delivery review for delivered parcels
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => DeliveryReviewScreen(parcel: parcel),
+        ),
+      );
+    } else {
+      // Navigate to parcel details for other statuses
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ParcelDetailsScreen(parcel: parcel),
+        ),
       );
     }
   }

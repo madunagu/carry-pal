@@ -232,7 +232,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                     width: 20,
                                     height: 20,
                                     decoration: BoxDecoration(
-                                      color: AppTheme.primaryOrange,
+                                      color: AppTheme.primary,
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: Colors.white,
@@ -284,13 +284,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                           vertical: 2,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppTheme.primaryOrange.withOpacity(0.1),
+                                          color: AppTheme.primary.withOpacity(0.1),
                                           borderRadius: BorderRadius.circular(8),
                                         ),
                                         child: Text(
                                           'In Transit',
                                           style: TextStyle(
-                                            color: AppTheme.primaryOrange,
+                                            color: AppTheme.primary,
                                             fontSize: 10,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -520,7 +520,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 decoration: BoxDecoration(
                                   color: isDriver
                                       ? AppTheme.background
-                                      : AppTheme.primaryOrange,
+                                      : AppTheme.primary,
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text(
@@ -592,9 +592,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   IconButton(
                     onPressed: _sendMessage,
                     icon: const Icon(Icons.send),
-                    color: AppTheme.primaryOrange,
+                    color: AppTheme.primary,
                     style: IconButton.styleFrom(
-                      backgroundColor: AppTheme.primaryOrange.withOpacity(0.1),
+                      backgroundColor: AppTheme.primary.withOpacity(0.1),
                       padding: const EdgeInsets.all(12),
                     ),
                   ),

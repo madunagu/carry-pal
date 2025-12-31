@@ -193,7 +193,7 @@ class HistoryScreen extends StatelessWidget {
                                 if (parcel.driverPhone != null)
                                   IconButton(
                                     icon: const Icon(Icons.phone),
-                                    color: AppTheme.primaryOrange,
+                                    color: AppTheme.primary,
                                     onPressed: () async {
                                       final uri = Uri.parse('tel:${parcel.driverPhone}');
                                       if (await canLaunchUrl(uri)) {

@@ -47,107 +47,99 @@ class _ModernTextFieldState extends State<ModernTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-          // color: const Color(0xFFF2F3F7), // F2F3F7 background
-          // // color: Colors.red, // F2F3F7 background
-          // borderRadius: BorderRadius.circular(60), // Subtle rounded corners
-          // border: Border.all(
-          //   color: const Color(0XFFDEDEDE),
-          //   width: 1,
-          // )
-          ),
-      child: TextFormField(
-        controller: widget.controller,
-        keyboardType: widget.keyboardType,
-        obscureText: _obscureText,
-        maxLines: widget.maxLines,
-        enabled: widget.enabled,
-        onTap: widget.onTap,
-        onChanged: widget.onChanged,
-        textCapitalization: widget.textCapitalization,
-        style: const TextStyle(
-          color: Colors.black,
-          fontSize: 16,
-          fontWeight: FontWeight.w400,
-        ),
-        decoration: InputDecoration(
-          hintText: widget.hint ?? widget.placeholder,
-          hintStyle: TextStyle(
-            color:
-                const Color(0xFFB1B1B1), // F2F3F7 with opacity for placeholder
-            fontSize: 16,
-          ),
-          prefixIcon: widget.icon != null
-              ? Padding(
-                  padding: const EdgeInsets.only(left: 12.0),
-                  child: Icon(
-                    widget.icon,
-                    color: Colors.black.withOpacity(0.6),
-                    size: 20,
-                  ),
-                )
-              : null,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(100),
-            borderSide: const BorderSide(
-              // color: Color(0XFFB3B3B3),
-              color: Color(0XFFDEDEDE),
-              width: 1,
-              style: BorderStyle.solid,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(100),
-            borderSide: const BorderSide(
-              // color: Color(0XFFB3B3B3),
-              color: Color(0XFF909090),
-              width: 2,
-              style: BorderStyle.solid,
-            ),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(100),
-            borderSide: const BorderSide(
-              color: Colors.redAccent,
-              width: 1,
-              style: BorderStyle.solid,
-            ),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(100),
-            borderSide: const BorderSide(
-              color: Colors.redAccent,
-              width: 2,
-              style: BorderStyle.solid,
-            ),
-          ),
-          // enabledBorder: InputBorder.none,
-          // focusedBorder: InputBorder.none,
-          // errorBorder: InputBorder.none,
-          // focusedErrorBorder: InputBorder.none,
-
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 16,
-            horizontal: 20,
-          ),
-          suffixIcon: widget.obscureText
-              ? IconButton(
-                  icon: Icon(
-                    _obscureText ? Icons.visibility_off : Icons.visibility,
-                    color: Colors.black.withOpacity(0.6),
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _obscureText = !_obscureText;
-                    });
-                  },
-                )
-              : null,
-        ),
-        validator: widget.validator,
+    return TextFormField(
+      controller: widget.controller,
+      keyboardType: widget.keyboardType,
+      obscureText: _obscureText,
+      maxLines: widget.maxLines,
+      enabled: widget.enabled,
+      onTap: widget.onTap,
+      onChanged: widget.onChanged,
+      textCapitalization: widget.textCapitalization,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurface,
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
       ),
+      decoration: InputDecoration(
+        hintText: widget.hint ?? widget.placeholder,
+        hintStyle: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+          fontSize: 16,
+        ),
+        labelText: widget.label,
+        labelStyle: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+        prefixIcon: widget.icon != null
+            ? Padding(
+                padding: const EdgeInsets.only(left: 16.0, right: 8.0),
+                child: Icon(
+                  widget.icon,
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                  size: 20,
+                ),
+              )
+            : null,
+        suffixIcon: widget.obscureText
+            ? IconButton(
+                icon: Icon(
+                  _obscureText ? Icons.visibility_off : Icons.visibility,
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                  size: 20,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _obscureText = !_obscureText;
+                  });
+                },
+              )
+            : null,
+        filled: true,
+        fillColor: Theme.of(context).colorScheme.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 16,
+          horizontal: 16,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.outline,
+            width: 1,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.primary,
+            width: 2,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.error,
+            width: 1,
+          ),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.error,
+            width: 2,
+          ),
+        ),
+      ),
+      validator: widget.validator,
     );
   }
 }

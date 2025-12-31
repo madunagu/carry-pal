@@ -131,6 +131,7 @@ class _RoundedBottomSheetState extends State<RoundedBottomSheet> {
         onVerticalDragUpdate: widget.draggable ? _handleDragUpdate : null,
         onVerticalDragEnd: widget.draggable ? _handleDragEnd : null,
         child: Container(
+          height: screenHeight * _currentHeight,
           decoration: BoxDecoration(
             color: widget.backgroundColor ?? AppTheme.surface,
             borderRadius: const BorderRadius.only(
@@ -155,7 +156,7 @@ class _RoundedBottomSheetState extends State<RoundedBottomSheet> {
                 height: 6,
                 decoration: BoxDecoration(
                   color: _isDragging
-                      ? AppTheme.primaryBlue.withOpacity(0.5)
+                      ? AppTheme.primary.withOpacity(0.5)
                       : AppTheme.border,
                   borderRadius: BorderRadius.circular(3),
                 ),

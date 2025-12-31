@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../models/parcel.dart';
 import '../theme/app_theme.dart';
+import '../theme/icons.dart';
 import 'status_slider.dart';
 
 class ParcelCard extends StatelessWidget {
@@ -17,15 +17,15 @@ class ParcelCard extends StatelessWidget {
   Color _getStatusColor(ParcelStatus status) {
     switch (status) {
       case ParcelStatus.pending:
-        return AppTheme.statusPending;
+        return AppTheme.warning;
       case ParcelStatus.batched:
-        return AppTheme.statusBatched;
+        return AppTheme.info;
       case ParcelStatus.inTransit:
-        return AppTheme.statusInTransit;
+        return AppTheme.primary;
       case ParcelStatus.delivered:
-        return AppTheme.statusDelivered;
+        return AppTheme.success;
       case ParcelStatus.delayed:
-        return AppTheme.statusDelayed;
+        return AppTheme.error;
       default:
         return AppTheme.textSecondary;
     }
@@ -36,14 +36,22 @@ class ParcelCard extends StatelessWidget {
     return Container(
       width: MediaQuery.of(context).size.width - 40,
       decoration: BoxDecoration(
-        color:
-            parcel.isUrgent ? const Color(0XFFCFC7FA) : const Color(0xFFEEEFF4),
-        borderRadius: BorderRadius.circular(40),
+        gradient: parcel.isUrgent
+            ? AppTheme.accentGradient
+            : AppTheme.cardGradient,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.textPrimary.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         child: Stack(
           children: [
             // SVG Background
@@ -57,7 +65,7 @@ class ParcelCard extends StatelessWidget {
               width: MediaQuery.of(context).size.width - 40,
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
+                    const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -89,9 +97,9 @@ class ParcelCard extends StatelessWidget {
                             child: Row(
                               children: [
                                 const Icon(
-                                  Icons.lock_clock,
+                                  AppIcons.timer,
                                   size: 16,
-                                  color: Colors.redAccent,
+                                  color: AppTheme.error,
                                 ),
                                 SizedBox(width: 2),
                                 Text(
@@ -134,7 +142,7 @@ class ParcelCard extends StatelessWidget {
                     Row(
                       children: [
                         const Icon(
-                          Icons.location_on,
+                          AppIcons.location,
                           size: 18,
                           color: AppTheme.textSecondary,
                         ),
@@ -168,9 +176,9 @@ class ParcelCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
-                              Icons.inventory_2,
+                              AppIcons.package,
                               size: 16,
-                              color: AppTheme.primaryBlue,
+                              color: AppTheme.primary,
                             ),
                             const SizedBox(width: 6),
                             Text(

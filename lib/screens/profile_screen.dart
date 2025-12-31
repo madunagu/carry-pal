@@ -205,7 +205,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             right: 0,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: AppTheme.primaryOrange,
+                                color: AppTheme.primary,
                                 shape: BoxShape.circle,
                                 border: Border.all(color: Colors.white, width: 2),
                               ),
@@ -279,7 +279,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         Icon(
                           Icons.account_balance_wallet,
-                          color: AppTheme.primaryOrange,
+                          color: AppTheme.primary,
                         ),
                       ],
                     ),
@@ -287,7 +287,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       '\$${widget.balance.toStringAsFixed(2)}',
                       style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                            color: AppTheme.primaryOrange,
+                            color: AppTheme.primary,
                             fontWeight: FontWeight.bold,
                           ),
                     ),

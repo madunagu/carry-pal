@@ -68,13 +68,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 Icon(
                   Icons.lock_reset,
                   size: 80,
-                  color: AppTheme.primaryOrange.withOpacity(0.7),
+                  color: AppTheme.primary.withOpacity(0.7),
                 ),
                 const SizedBox(height: 24),
                 Text(
                   'Forgot Password?',
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                        color: AppTheme.primaryOrange,
+                        color: AppTheme.primary,
                         fontSize: 28,
                       ),
                   textAlign: TextAlign.center,
@@ -105,7 +105,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               color: _isEmailReset
-                                  ? AppTheme.primaryOrange
+                                  ? AppTheme.primary
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -129,7 +129,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
                               color: !_isEmailReset
-                                  ? AppTheme.primaryOrange
+                                  ? AppTheme.primary
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -199,7 +199,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   child: Text(
                     'Back to Login',
                     style: TextStyle(
-                      color: AppTheme.primaryOrange,
+                      color: AppTheme.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

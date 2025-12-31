@@ -133,13 +133,13 @@ class _OTPScreenState extends State<OTPScreen> {
               Icon(
                 Icons.verified_user,
                 size: 80,
-                color: AppTheme.primaryOrange.withOpacity(0.7),
+                color: AppTheme.primary.withOpacity(0.7),
               ),
               const SizedBox(height: 24),
               Text(
                 'Enter Verification Code',
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      color: AppTheme.primaryOrange,
+                      color: AppTheme.primary,
                       fontSize: 24,
                     ),
                 textAlign: TextAlign.center,
@@ -176,7 +176,7 @@ class _OTPScreenState extends State<OTPScreen> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: _focusNodes[index].hasFocus
-                            ? AppTheme.primaryOrange
+                            ? AppTheme.primary
                             : AppTheme.border,
                         width: _focusNodes[index].hasFocus ? 2 : 1,
                       ),
@@ -227,7 +227,7 @@ class _OTPScreenState extends State<OTPScreen> {
                     child: Text(
                       'Resend',
                       style: TextStyle(
-                        color: AppTheme.primaryOrange,
+                        color: AppTheme.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -242,7 +242,7 @@ class _OTPScreenState extends State<OTPScreen> {
                 child: Text(
                   'Back to Login',
                   style: TextStyle(
-                    color: AppTheme.primaryOrange,
+                    color: AppTheme.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

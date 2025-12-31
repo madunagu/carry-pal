@@ -24,16 +24,8 @@ class GradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gradient = type == GradientButtonType.primary
-        ? LinearGradient(
-            colors: [AppTheme.secondaryDark, AppTheme.secondaryLight],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          )
-        : LinearGradient(
-            colors: [AppTheme.primaryBlue, AppTheme.secondaryLight],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          );
+        ? AppTheme.primaryGradient
+        : AppTheme.secondaryGradient;
 
     Widget buttonContent = Row(
       mainAxisSize: MainAxisSize.min,

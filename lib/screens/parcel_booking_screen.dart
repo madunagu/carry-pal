@@ -3,9 +3,11 @@ import '../models/user.dart';
 import '../theme/app_theme.dart';
 import '../models/parcel.dart';
 import '../widgets/modern_button.dart';
-import '../widgets/modern_text_field.dart';
+import '../widgets/app_text_field.dart';
+import '../theme/icons.dart';
 import 'address_selection_screen.dart';
 import 'payment_screen.dart';
+import 'login_screen.dart';
 import '../services/auth_service.dart';
 
 class ParcelBookingScreen extends StatefulWidget {
@@ -95,7 +97,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
     return 'CP$timestamp$random';
   }
 
-  void _proceedToPayment() {
+  Future<void> _proceedToPayment() async {
     if (_formKey.currentState!.validate()) {
       if (_dropoffLocation == null || _pickupLocation == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -127,19 +129,47 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
         batchSavings: _batchSavings > 0 ? _batchSavings : null,
       );
 
-      // Check if user is logged in, if not, show login
-      // For now, proceed to payment (lazy login)
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => PaymentScreen(
-            parcels: [mockParcel],
-            totalAmount: _estimatedCost - _batchSavings,
-            batchSavings: _batchSavings,
-            requiresLogin: true,
+      // Check if user is logged in
+      final isLoggedIn = await AuthService.isLoggedIn();
+
+      if (isLoggedIn) {
+        // Logged-in user: go directly to payment
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PaymentScreen(
+              parcels: [mockParcel],
+              totalAmount: _estimatedCost - _batchSavings,
+              batchSavings: _batchSavings,
+              requiresLogin: false,
+            ),
           ),
-        ),
-      );
+        );
+      } else {
+        // Guest user: go to login first, then payment
+        final loginResult = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const LoginScreen(),
+          ),
+        );
+
+        if (loginResult == true) {
+          // User successfully logged in, now proceed to payment
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PaymentScreen(
+                parcels: [mockParcel],
+                totalAmount: _estimatedCost - _batchSavings,
+                batchSavings: _batchSavings,
+                requiresLogin: false,
+              ),
+            ),
+          );
+        }
+        // If login was cancelled, stay on the booking screen
+      }
     }
   }
 
@@ -166,6 +196,18 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Book Parcel'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () async {
+            // For guest users, going back should take them to login
+            final isLoggedIn = await AuthService.isLoggedIn();
+            if (!isLoggedIn) {
+              Navigator.pushReplacementNamed(context, '/login');
+            } else {
+              Navigator.of(context).pop();
+            }
+          },
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -201,7 +243,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                             Text(
                               'Batch Delivery Available!',
                               style: TextStyle(
-                                color: AppTheme.primaryBlue,
+                                color: AppTheme.primary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
                               ),
@@ -210,7 +252,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                             Text(
                               'Save \$${_batchSavings.toStringAsFixed(2)} by batching with nearby parcels',
                               style: TextStyle(
-                                color: AppTheme.primaryBlue,
+                                color: AppTheme.primary,
                                 fontSize: 12,
                               ),
                             ),
@@ -238,16 +280,16 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                       }
                     });
                   },
-                  activeColor: AppTheme.primaryOrange,
+                  activeColor: AppTheme.primary,
                 ),
               ),
               const SizedBox(height: 16),
               // Sender Info
-              ModernTextField(
+              AppTextField(
                 controller: _senderNameController,
                 label: 'Your Name',
                 hint: 'Enter your full name',
-                icon: Icons.person_outlined,
+                prefixIcon: AppIcons.profile,
                 enabled: !_useMyDetails,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -258,11 +300,11 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
               ),
               const SizedBox(height: 16),
               // Recipient Info
-              ModernTextField(
+              AppTextField(
                 controller: _recipientNameController,
                 label: 'Recipient Name',
                 hint: 'Enter recipient full name',
-                icon: Icons.person_outlined,
+                prefixIcon: AppIcons.profile,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Please enter recipient name';
@@ -309,7 +351,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.location_on,
-                          color: AppTheme.primaryOrange),
+                          color: AppTheme.primary),
                       title: const Text('Pickup Address'),
                       subtitle: Text(_pickupLocation!['address'] ?? ''),
                     ),
@@ -326,11 +368,11 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 const SizedBox(height: 16),
               ],
               const SizedBox(height: 16),
-              ModernTextField(
+              AppTextField(
                 controller: _recipientPhoneController,
                 label: 'Recipient Phone',
                 hint: 'Enter phone number',
-                icon: Icons.phone_outlined,
+                prefixIcon: AppIcons.phone,
                 keyboardType: TextInputType.phone,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -418,7 +460,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                     });
                     _calculateCost();
                   },
-                  activeColor: AppTheme.primaryOrange,
+                  activeColor: AppTheme.primary,
                 ),
               ),
               const SizedBox(height: 24),
@@ -428,18 +470,13 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
-              ModernTextField(
-                controller: _recipientPhoneController,
-                label: 'Recipient Phone',
-                hint: 'Enter phone number',
-                icon: Icons.phone_outlined,
-                keyboardType: TextInputType.phone,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter recipient phone';
-                  }
-                  return null;
-                },
+              AppTextField(
+                controller: _commentsController,
+                label: 'Delivery Instructions',
+                hint: 'Any special delivery instructions...',
+                prefixIcon: AppIcons.edit,
+                maxLines: 3,
+                keyboardType: TextInputType.multiline,
               ),
               const SizedBox(height: 24),
               // Cost Summary
@@ -471,12 +508,12 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                           children: [
                             Text(
                               'Batch Savings',
-                              style: TextStyle(color: AppTheme.primaryOrange),
+                              style: TextStyle(color: AppTheme.primary),
                             ),
                             Text(
                               '-\$${_batchSavings.toStringAsFixed(2)}',
                               style: TextStyle(
-                                color: AppTheme.primaryOrange,
+                                color: AppTheme.primary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -497,7 +534,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
                                 .textTheme
                                 .titleLarge
                                 ?.copyWith(
-                                  color: AppTheme.primaryOrange,
+                                  color: AppTheme.primary,
                                   fontWeight: FontWeight.bold,
                                 ),
                           ),
@@ -533,11 +570,11 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.primaryOrange.withOpacity(0.1)
+              ? AppTheme.primary.withOpacity(0.1)
               : AppTheme.background,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? AppTheme.primaryOrange : AppTheme.border,
+            color: isSelected ? AppTheme.primary : AppTheme.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -545,7 +582,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: isSelected ? AppTheme.primaryOrange : AppTheme.textSecondary,
+            color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
@@ -569,11 +606,11 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.primaryOrange.withOpacity(0.1)
+              ? AppTheme.primary.withOpacity(0.1)
               : AppTheme.background,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? AppTheme.primaryOrange : AppTheme.border,
+            color: isSelected ? AppTheme.primary : AppTheme.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -582,7 +619,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
             Icon(
               icon,
               color:
-                  isSelected ? AppTheme.primaryOrange : AppTheme.textSecondary,
+                  isSelected ? AppTheme.primary : AppTheme.textSecondary,
               size: 24,
             ),
             const SizedBox(height: 8),
@@ -590,7 +627,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
               label,
               style: TextStyle(
                 color:
-                    isSelected ? AppTheme.primaryOrange : AppTheme.textSecondary,
+                    isSelected ? AppTheme.primary : AppTheme.textSecondary,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 fontSize: 12,
               ),

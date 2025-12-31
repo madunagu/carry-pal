@@ -47,7 +47,7 @@ class ModernToolbar extends StatelessWidget implements PreferredSizeWidget {
                   icon: const Icon(Icons.login, size: 18),
                   label: const Text('Login'),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppTheme.primaryOrange,
+                    foregroundColor: AppTheme.primary,
                   ),
                 ),
         ),

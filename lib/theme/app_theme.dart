@@ -1,40 +1,70 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  // Color Palette
-  static const Color primaryOrange = Color(0xFFFF6B35); // Complementary orange
-  static const Color primaryBlue = Color(0xFFB5A8FC); // Blue #B5A8FC
-  static const Color darkBlue = Color(0xFF4A5D7A); // Slightly darker blue for alternating
-  static const Color lightBlue = Color(0xFFDBEAFE);
-  static const Color lightGray = Color(0xFFf2f3f7);//#f2f3f7
-  static const Color lightOrange = Color(0xFFFFE5D9);
-  static const Color background = Color(0xFFFFFFFF); // White background
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF10110e);
-  static const Color textSecondary = Color(0xFF6B7280);
-  static const Color border = Color(0xFFE5E7EB);
-  static const Color error = Color(0xFFEF4444);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color success = Color(0xFFFF6B35);
+  // Modern Flat Color Palette
+  static const Color primary = Color(0xFF6366F1); // Modern indigo
+  static const Color primaryLight = Color(0xFFA5B4FC); // Light indigo
+  static const Color primaryDark = Color(0xFF4338CA); // Dark indigo
 
-  // Gradient Colors for B5A8FC
-  static const Color secondaryLight = Color(0xFFD4D0FF); // Lighter version
-  static const Color secondaryDark = Color(0xFF9B8AF0);  // Darker version
-  
+  static const Color secondary = Color(0xFFF59E0B); // Warm amber
+  static const Color secondaryLight = Color(0xFFFCD34D); // Light amber
+  static const Color secondaryDark = Color(0xFFD97706); // Dark amber
+
+  static const Color accent = Color(0xFFEC4899); // Pink accent
+  static const Color accentLight = Color(0xFFF9A8D4); // Light pink
+  static const Color accentDark = Color(0xFFBE185D); // Dark pink
+
+  // Neutral Colors
+  static const Color background = Color(0xFFFAFAFA); // Off-white background
+  static const Color surface = Color(0xFFFFFFFF); // Pure white surface
+  static const Color surfaceVariant = Color(0xFFF8FAFC); // Light gray surface
+
+  static const Color textPrimary = Color(0xFF1E293B); // Dark slate
+  static const Color textSecondary = Color(0xFF64748B); // Medium slate
+  static const Color textMuted = Color(0xFF94A3B8); // Light slate
+
+  static const Color border = Color(0xFFE2E8F0); // Light border
+  static const Color borderDark = Color(0xFFCBD5E1); // Darker border
+
   // Status Colors
-  static const Color statusPending = Color(0xFFF59E0B);
-  static const Color statusBatched = Color(0xFF3B82F6);
-  static const Color statusInTransit = Color(0xFF8B5CF6);
-  static const Color statusDelivered = Color(0xFF10B981);
-  static const Color statusDelayed = Color(0xFFEF4444);
+  static const Color success = Color(0xFF10B981); // Emerald
+  static const Color successLight = Color(0xFFD1FAE5); // Light emerald
+  static const Color successDark = Color(0xFF047857); // Dark emerald
+
+  static const Color error = Color(0xFFEF4444); // Red
+  static const Color errorLight = Color(0xFFFEE2E2); // Light red
+  static const Color errorDark = Color(0xFFDC2626); // Dark red
+
+  static const Color warning = Color(0xFFF59E0B); // Amber
+  static const Color warningLight = Color(0xFFFEF3C7); // Light amber
+  static const Color warningDark = Color(0xFFD97706); // Dark amber
+
+  static const Color info = Color(0xFF3B82F6); // Blue
+  static const Color infoLight = Color(0xFFDBEAFE); // Light blue
+  static const Color infoDark = Color(0xFF1D4ED8); // Dark blue
+
+  // Status Colors (mapped to semantic colors for backward compatibility)
+  static Color get statusPending => warning;
+  static Color get statusBatched => info;
+  static Color get statusInTransit => primary;
+  static Color get statusDelivered => success;
+  static Color get statusDelayed => error;
+
+  // Legacy colors for backward compatibility (will be gradually replaced)
+  static const Color primaryOrange = Color(0xFFFF6B35);
+  static const Color primaryBlue = Color(0xFFB5A8FC);
+  static const Color darkBlue = Color(0xFF4A5D7A);
+  static const Color lightBlue = Color(0xFFDBEAFE);
+  static const Color lightGray = Color(0xFFf2f3f7);
 
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      fontFamily: 'Inter',
+      fontFamily: 'Poppins',
       colorScheme: ColorScheme.light(
-        primary: primaryOrange,
-        secondary: primaryBlue,
+        primary: primary,
+        secondary: secondary,
+        tertiary: accent,
         surface: surface,
         background: background,
         error: error,
@@ -43,73 +73,84 @@ class AppTheme {
         onSurface: textPrimary,
         onBackground: textPrimary,
         onError: Colors.white,
+        surfaceTint: Colors.transparent,
       ),
       scaffoldBackgroundColor: background,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: surface,
         elevation: 0,
         centerTitle: true,
         iconTheme: IconThemeData(color: textPrimary),
-        titleTextStyle: TextStyle(
+        titleTextStyle: const TextStyle(
           color: textPrimary,
-          fontSize: 22, // Increased font size
+          fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
       ),
       cardTheme: CardTheme(
-        color: primaryBlue.withOpacity(0.08), // Light blue background for cards
-        elevation: 0,
+        color: surface,
+        elevation: 2,
+        shadowColor: textPrimary.withOpacity(0.08),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20), // More rounded
-          side: BorderSide(color: primaryBlue.withOpacity(0.2), width: 1),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: border, width: 1),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20), // More rounded
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: primaryOrange, width: 2),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: primary, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18), // Increased padding
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: error, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryOrange,
+          backgroundColor: primary,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18), // Increased padding
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50), // Fully rounded
+            borderRadius: BorderRadius.circular(12),
           ),
           elevation: 0,
+          shadowColor: Colors.transparent,
         ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: surface,
-        selectedItemColor: primaryOrange,
+        selectedItemColor: primary,
         unselectedItemColor: textSecondary,
         selectedLabelStyle: const TextStyle(
-          fontSize: 14, // Increased font size
+          fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
         unselectedLabelStyle: const TextStyle(
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
-        elevation: 8,
+        elevation: 4,
         type: BottomNavigationBarType.fixed,
         showSelectedLabels: true,
         showUnselectedLabels: true,
-        // Add rounded corners to bottom navigation bar
-        landscapeLayout: BottomNavigationBarLandscapeLayout.centered,
       ),
       textTheme: const TextTheme(
         displayLarge: TextStyle(
@@ -167,4 +208,35 @@ class AppTheme {
       ),
     );
   }
+
+  // Gradient Utilities
+  static LinearGradient primaryGradient = LinearGradient(
+    colors: [primary, primaryLight],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  static LinearGradient secondaryGradient = LinearGradient(
+    colors: [secondary, secondaryLight],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  static LinearGradient accentGradient = LinearGradient(
+    colors: [accent, accentLight],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  static LinearGradient surfaceGradient = LinearGradient(
+    colors: [surface, surfaceVariant],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  static LinearGradient cardGradient = LinearGradient(
+    colors: [surface, Color(0xFFF1F5F9)],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
 }

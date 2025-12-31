@@ -62,7 +62,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_currentUser != null) {
       setState(() {
         _nameController.text = _currentUser!.name;
-        _emailController.text = _currentUser!.email ?? '';
+        _emailController.text = _currentUser!.email;
         _phoneController.text = _currentUser!.phone ?? '';
       });
     }
@@ -174,7 +174,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isCompleted
-                  ? AppTheme.primaryOrange
+                  ? AppTheme.primary
                   : isActive
                       ? AppTheme.primaryBlue
                       : AppTheme.border,
@@ -234,7 +234,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         Text(
           'Personal Information',
           style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                color: AppTheme.primaryOrange,
+                color: AppTheme.primary,
                 fontSize: 24,
               ),
         ),
@@ -389,7 +389,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         Text(
           'Payment Method',
           style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                color: AppTheme.primaryOrange,
+                color: AppTheme.primary,
                 fontSize: 24,
               ),
         ),
@@ -487,7 +487,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             children: [
               Icon(
                 Icons.security,
-                color: AppTheme.primaryOrange,
+                color: AppTheme.primary,
                 size: 24,
               ),
               const SizedBox(width: 12),

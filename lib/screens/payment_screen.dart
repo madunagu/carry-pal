@@ -186,21 +186,21 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppTheme.primaryOrange.withOpacity(0.1),
+                          color: AppTheme.primary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
                           children: [
                             Icon(
                               Icons.check_circle,
-                              color: AppTheme.primaryOrange,
+                              color: AppTheme.primary,
                               size: 16,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               'Promo code $_appliedPromoCode applied',
                               style: TextStyle(
-                                color: AppTheme.primaryOrange,
+                                color: AppTheme.primary,
                                 fontSize: 12,
                               ),
                             ),
@@ -280,7 +280,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           style: TextStyle(
             fontSize: isTotal ? 18 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isDiscount ? AppTheme.primaryOrange : AppTheme.textPrimary,
+            color: isDiscount ? AppTheme.primary : AppTheme.textPrimary,
           ),
         ),
         Text(
@@ -288,7 +288,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           style: TextStyle(
             fontSize: isTotal ? 18 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isDiscount ? AppTheme.primaryOrange : AppTheme.textPrimary,
+            color: isDiscount ? AppTheme.primary : AppTheme.textPrimary,
           ),
         ),
       ],
@@ -310,19 +310,19 @@ class _PaymentScreenState extends State<PaymentScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             border: Border.all(
-              color: isSelected ? AppTheme.primaryOrange : AppTheme.border,
+              color: isSelected ? AppTheme.primary : AppTheme.border,
               width: isSelected ? 2 : 1,
             ),
             borderRadius: BorderRadius.circular(12),
             color: isSelected
-                ? AppTheme.primaryOrange.withOpacity(0.05)
+                ? AppTheme.primary.withOpacity(0.05)
                 : Colors.transparent,
           ),
           child: Row(
             children: [
               Icon(
                 icon,
-                color: isSelected ? AppTheme.primaryOrange : AppTheme.textSecondary,
+                color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -330,14 +330,14 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   label,
                   style: TextStyle(
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                    color: isSelected ? AppTheme.primaryOrange : AppTheme.textPrimary,
+                    color: isSelected ? AppTheme.primary : AppTheme.textPrimary,
                   ),
                 ),
               ),
               if (isSelected)
                 Icon(
                   Icons.check_circle,
-                  color: AppTheme.primaryOrange,
+                  color: AppTheme.primary,
                 ),
             ],
           ),
@@ -370,13 +370,13 @@ class PaymentSuccessScreen extends StatelessWidget {
                 width: 100,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryOrange.withOpacity(0.1),
+                  color: AppTheme.primary.withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check_circle,
                   size: 60,
-                  color: AppTheme.primaryOrange,
+                  color: AppTheme.primary,
                 ),
               ),
               const SizedBox(height: 24),

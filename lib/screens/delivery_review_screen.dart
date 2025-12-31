@@ -52,7 +52,7 @@ class _DeliveryReviewScreenState extends State<DeliveryReviewScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Thank you for your feedback!'),
-            backgroundColor: AppTheme.primaryOrange,
+            backgroundColor: AppTheme.primary,
           ),
         );
       }

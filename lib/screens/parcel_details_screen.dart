@@ -379,7 +379,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: item.isCompleted
-                        ? AppTheme.primaryOrange
+                        ? AppTheme.primary
                         : AppTheme.border,
                   ),
                   child: item.isCompleted
@@ -395,7 +395,7 @@ class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
                     width: 3, // Thicker
                     height: 50, // Longer
                     color: item.isCompleted
-                        ? AppTheme.primaryOrange
+                        ? AppTheme.primary
                         : AppTheme.border,
                   ),
               ],

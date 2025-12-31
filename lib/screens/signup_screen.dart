@@ -182,7 +182,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       child: Text(
                         'Sign In',
                         style: TextStyle(
-                          color: AppTheme.primaryOrange,
+                          color: AppTheme.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

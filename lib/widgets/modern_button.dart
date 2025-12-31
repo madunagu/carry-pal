@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../theme/icons.dart';
 
 class SlideToContinueButton extends StatelessWidget {
   final VoidCallback onPressed;
@@ -45,7 +46,7 @@ class SlideToContinueButton extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
-                    Icons.inventory_2, // parcel/package icon
+                    AppIcons.package,
                     color: Colors.black,
                     size: 18,
                   ),
@@ -140,8 +141,8 @@ class ModernButton extends StatelessWidget {
             ),
           ),
           const Icon(
-            Icons.keyboard_double_arrow_right_rounded,
-            color: Color(0xFF5A5486),
+            AppIcons.forward,
+            color: AppTheme.primaryDark,
             size: 18,
           ),
           const SizedBox(width: 18),
@@ -177,56 +178,72 @@ class ModernButton extends StatelessWidget {
       buttonContent = SizedBox(width: width, child: buttonContent);
     }
 
-    return ElevatedButton(
+    Widget buttonWidget = ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       style: buttonStyle,
       child: buttonContent,
     );
+
+    // Add gradient background for primary and secondary buttons
+    if (type == ButtonType.primary || type == ButtonType.secondary) {
+      final gradient = type == ButtonType.primary
+          ? AppTheme.primaryGradient
+          : AppTheme.secondaryGradient;
+
+      buttonWidget = Container(
+        decoration: BoxDecoration(
+          gradient: onPressed != null ? gradient : null,
+          borderRadius: type == ButtonType.primary
+              ? BorderRadius.circular(70)
+              : BorderRadius.circular(16),
+          color: onPressed == null
+              ? AppTheme.textSecondary.withOpacity(0.1)
+              : null,
+        ),
+        child: buttonWidget,
+      );
+    }
+
+    return buttonWidget;
   }
 
   ButtonStyle _getButtonStyle() {
     switch (type) {
       case ButtonType.primary:
         return ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? const Color(0xFFB6ABE7), // SlideToContinueButton color
+          backgroundColor: Colors.transparent,
           foregroundColor: textColor ?? Colors.white,
-          padding: const EdgeInsets.all(4), // Match SlideToContinueButton padding
+          padding: const EdgeInsets.all(4),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(70), // Match SlideToContinueButton radius
+            borderRadius: BorderRadius.circular(70),
+          ),
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+        ).copyWith(
+          backgroundColor: MaterialStateProperty.all(Colors.transparent),
+        );
+      case ButtonType.secondary:
+        return ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: textColor ?? Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
           elevation: 0,
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
         );
-      case ButtonType.secondary:
-        return ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppTheme.primaryOrange,
-          foregroundColor: textColor ?? Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          elevation: 0,
-          shadowColor:
-              (backgroundColor ?? AppTheme.primaryOrange).withOpacity(0.3),
-          surfaceTintColor: Colors.transparent,
-        ).copyWith(
-          elevation: MaterialStateProperty.resolveWith<double>((states) {
-            if (states.contains(MaterialState.pressed)) {
-              return 2;
-            }
-            return 4;
-          }),
-        );
       case ButtonType.outline:
         return ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
-          foregroundColor: textColor ?? AppTheme.primaryOrange,
+          foregroundColor: textColor ?? AppTheme.primary,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: backgroundColor ?? AppTheme.primaryOrange,
+              color: backgroundColor ?? AppTheme.primary,
               width: 2,
             ),
           ),
@@ -237,7 +254,7 @@ class ModernButton extends StatelessWidget {
       case ButtonType.text:
         return ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,
-          foregroundColor: textColor ?? AppTheme.primaryOrange,
+          foregroundColor: textColor ?? AppTheme.primary,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -255,7 +272,7 @@ class ModernButton extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: textColor ??
           (type == ButtonType.outline || type == ButtonType.text
-              ? AppTheme.primaryOrange
+              ? AppTheme.primary
               : Colors.white),
     );
   }

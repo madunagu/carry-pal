@@ -47,7 +47,7 @@ class _DriverLiveMapScreenState extends State<DriverLiveMapScreen> {
         Polyline(
           polylineId: const PolylineId('route'),
           points: points,
-          color: AppTheme.primaryOrange,
+          color: AppTheme.primary,
           width: 4,
           patterns: [PatternItem.dash(20), PatternItem.gap(10)],
         ),
@@ -172,14 +172,14 @@ class _DriverLiveMapScreenState extends State<DriverLiveMapScreen> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryOrange.withOpacity(0.1),
+                              color: AppTheme.primary.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               'Stop ${currentStop.stopNumber}',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.primaryOrange,
+                                color: AppTheme.primary,
                               ),
                             ),
                           ),
@@ -279,7 +279,7 @@ class _DriverLiveMapScreenState extends State<DriverLiveMapScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: AppTheme.primaryOrange, size: 24),
+        Icon(icon, color: AppTheme.primary, size: 24),
         const SizedBox(height: 4),
         Text(
           value,

@@ -215,7 +215,7 @@ class PickupTimelineScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: step.isCompleted
-                        ? AppTheme.primaryOrange
+                        ? AppTheme.primary
                         : AppTheme.border,
                   ),
                   child: step.isCompleted
@@ -231,7 +231,7 @@ class PickupTimelineScreen extends StatelessWidget {
                     width: 2,
                     height: 60,
                     color: step.isCompleted
-                        ? AppTheme.primaryOrange
+                        ? AppTheme.primary
                         : AppTheme.border,
                   ),
               ],
