@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../theme/app_theme.dart';
-import '../widgets/rounded_bottom_sheet.dart';
 import '../widgets/modern_button.dart';
 import '../theme/icons.dart';
 import '../services/places_service.dart';
@@ -76,7 +75,8 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
       if (e.toString().contains('API key not configured')) {
         setState(() {
           _hasApiError = true;
-          _apiErrorMessage = 'Google Places API not configured. Manual address entry only.';
+          _apiErrorMessage =
+              'Google Places API not configured. Manual address entry only.';
         });
       }
     }
@@ -101,7 +101,8 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
           Marker(
             markerId: const MarkerId('pickup'),
             position: _pickupLocation!,
-            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+            icon: BitmapDescriptor.defaultMarkerWithHue(
+                BitmapDescriptor.hueGreen),
             infoWindow: const InfoWindow(title: 'Pickup Location'),
           ),
         );
@@ -113,7 +114,8 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
           Marker(
             markerId: const MarkerId('dropoff'),
             position: _dropoffLocation!,
-            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+            icon:
+                BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
             infoWindow: const InfoWindow(title: 'Dropoff Location'),
           ),
         );
@@ -133,7 +135,9 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
     });
 
     // Fit bounds if both locations exist
-    if (_pickupLocation != null && _dropoffLocation != null && _mapController != null) {
+    if (_pickupLocation != null &&
+        _dropoffLocation != null &&
+        _mapController != null) {
       _mapController!.animateCamera(
         CameraUpdate.newLatLngBounds(
           LatLngBounds(
@@ -165,7 +169,8 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
     _updateMap();
   }
 
-  Future<void> _onPlaceSelected(PlacePrediction prediction, bool isPickup) async {
+  Future<void> _onPlaceSelected(
+      PlacePrediction prediction, bool isPickup) async {
     try {
       setState(() {
         if (isPickup) {
@@ -218,7 +223,10 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
 
       // Show error to user
       final errorMessage = e.toString().contains('Exception:')
-          ? e.toString().substring(e.toString().indexOf('Exception:') + 10).trim()
+          ? e
+              .toString()
+              .substring(e.toString().indexOf('Exception:') + 10)
+              .trim()
           : e.toString();
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -277,7 +285,10 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
 
       // Show error to user
       final errorMessage = e.toString().contains('Exception:')
-          ? e.toString().substring(e.toString().indexOf('Exception:') + 10).trim()
+          ? e
+              .toString()
+              .substring(e.toString().indexOf('Exception:') + 10)
+              .trim()
           : e.toString();
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -339,7 +350,9 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
           GoogleMap(
             onMapCreated: _onMapCreated,
             initialCameraPosition: CameraPosition(
-              target: _pickupLocation ?? _dropoffLocation ?? const LatLng(37.7749, -122.4194),
+              target: _pickupLocation ??
+                  _dropoffLocation ??
+                  const LatLng(37.7749, -122.4194),
               zoom: 13,
             ),
             markers: _markers,
@@ -350,202 +363,276 @@ class _AddressSelectionScreenState extends State<AddressSelectionScreen> {
               // Handle map tap to set location
             },
           ),
-          // Rounded Bottom Sheet with Form
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: RoundedBottomSheet(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Pickup & Dropoff Locations',
-                      style: Theme.of(context).textTheme.titleLarge,
+          // Draggable Scrollable Sheet with Form
+          DraggableScrollableSheet(
+            initialChildSize: 0.4, // Start at 40% of screen height
+            minChildSize: 0.3, // Minimum 30% of screen height
+            maxChildSize: 0.9, // Maximum 90% of screen height
+            builder: (BuildContext context, ScrollController scrollController) {
+              return Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.surface,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      spreadRadius: 5,
                     ),
-                    if (_hasApiError) ...[
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppTheme.warningLight,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppTheme.warning.withOpacity(0.3)),
-                        ),
-                        child: Row(
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    // Drag Handle
+                    Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppTheme.textMuted.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        controller: scrollController,
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Icon(AppIcons.warning, color: AppTheme.warning, size: 20),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _apiErrorMessage,
-                                style: TextStyle(
-                                  color: AppTheme.warningDark,
-                                  fontSize: 12,
+                            Text(
+                              'Pickup & Dropoff Locations',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            if (_hasApiError) ...[
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.warningLight,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                      color: AppTheme.warning.withOpacity(0.3)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(AppIcons.warning,
+                                        color: AppTheme.warning, size: 20),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        _apiErrorMessage,
+                                        style: TextStyle(
+                                          color: AppTheme.warningDark,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                            ],
+                            const SizedBox(height: 16),
+                            // Pickup Address Field with Places Search
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                TextField(
+                                  controller: _pickupController,
+                                  decoration: InputDecoration(
+                                    labelText: 'Pickup Address',
+                                    prefixIcon: const Icon(AppIcons.location,
+                                        color: AppTheme.primary),
+                                    suffixIcon: _hasApiError
+                                        ? null
+                                        : IconButton(
+                                            icon: Icon(_showPickupSearch
+                                                ? Icons.close
+                                                : AppIcons.search),
+                                            onPressed: _togglePickupSearch,
+                                          ),
+                                  ),
+                                  readOnly: _hasApiError ? false : true,
+                                  onTap:
+                                      _hasApiError ? null : _togglePickupSearch,
+                                ),
+                                if (_showPickupSearch) ...[
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    height: 200,
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.surface,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border:
+                                          Border.all(color: AppTheme.border),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.all(16),
+                                          child: TextField(
+                                            decoration: InputDecoration(
+                                              hintText: _hasApiError
+                                                  ? 'Enter pickup address manually'
+                                                  : 'Search for pickup location',
+                                              border: InputBorder.none,
+                                              contentPadding: EdgeInsets.zero,
+                                            ),
+                                            onChanged: _hasApiError
+                                                ? null
+                                                : (query) =>
+                                                    _searchPlaces(query, true),
+                                            enabled: !_hasApiError,
+                                          ),
+                                        ),
+                                        if (_isLoadingPickup)
+                                          const Expanded(
+                                            child: Center(
+                                                child:
+                                                    CircularProgressIndicator()),
+                                          )
+                                        else
+                                          Expanded(
+                                            child: ListView.builder(
+                                              itemCount:
+                                                  _pickupPredictions.length,
+                                              itemBuilder: (context, index) {
+                                                final prediction =
+                                                    _pickupPredictions[index];
+                                                return ListTile(
+                                                  leading: const Icon(
+                                                      AppIcons.location,
+                                                      color: AppTheme.primary),
+                                                  title:
+                                                      Text(prediction.mainText),
+                                                  subtitle: Text(
+                                                      prediction.secondaryText),
+                                                  onTap: () => _onPlaceSelected(
+                                                      prediction, true),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            // Dropoff Address Field with Places Search
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                TextField(
+                                  controller: _dropoffController,
+                                  decoration: InputDecoration(
+                                    labelText: 'Dropoff Address',
+                                    prefixIcon: const Icon(AppIcons.location,
+                                        color: AppTheme.error),
+                                    suffixIcon: _hasApiError
+                                        ? null
+                                        : IconButton(
+                                            icon: Icon(_showDropoffSearch
+                                                ? Icons.close
+                                                : AppIcons.search),
+                                            onPressed: _toggleDropoffSearch,
+                                          ),
+                                  ),
+                                  readOnly: _hasApiError ? false : true,
+                                  onTap: _hasApiError
+                                      ? null
+                                      : _toggleDropoffSearch,
+                                ),
+                                if (_showDropoffSearch) ...[
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    height: 200,
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.surface,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border:
+                                          Border.all(color: AppTheme.border),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.all(16),
+                                          child: TextField(
+                                            decoration: InputDecoration(
+                                              hintText: _hasApiError
+                                                  ? 'Enter dropoff address manually'
+                                                  : 'Search for dropoff location',
+                                              border: InputBorder.none,
+                                              contentPadding: EdgeInsets.zero,
+                                            ),
+                                            onChanged: _hasApiError
+                                                ? null
+                                                : (query) =>
+                                                    _searchPlaces(query, false),
+                                            enabled: !_hasApiError,
+                                          ),
+                                        ),
+                                        if (_isLoadingDropoff)
+                                          const Expanded(
+                                            child: Center(
+                                                child:
+                                                    CircularProgressIndicator()),
+                                          )
+                                        else
+                                          Expanded(
+                                            child: ListView.builder(
+                                              itemCount:
+                                                  _dropoffPredictions.length,
+                                              itemBuilder: (context, index) {
+                                                final prediction =
+                                                    _dropoffPredictions[index];
+                                                return ListTile(
+                                                  leading: const Icon(
+                                                      AppIcons.location,
+                                                      color: AppTheme.error),
+                                                  title:
+                                                      Text(prediction.mainText),
+                                                  subtitle: Text(
+                                                      prediction.secondaryText),
+                                                  onTap: () => _onPlaceSelected(
+                                                      prediction, false),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 24),
+                            ModernButton(
+                              label: 'Confirm Addresses',
+                              onPressed: (_pickupLocation != null &&
+                                      _dropoffLocation != null)
+                                  ? _confirmAddresses
+                                  : null,
+                              icon: Icons.check,
+                              width: double.infinity,
                             ),
                           ],
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 16),
-                    // Pickup Address Field with Places Search
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TextField(
-                          controller: _pickupController,
-                          decoration: InputDecoration(
-                            labelText: 'Pickup Address',
-                            prefixIcon: const Icon(AppIcons.location, color: AppTheme.primary),
-                            suffixIcon: _hasApiError ? null : IconButton(
-                              icon: Icon(_showPickupSearch ? Icons.close : AppIcons.search),
-                              onPressed: _togglePickupSearch,
-                            ),
-                          ),
-                          readOnly: _hasApiError ? false : true,
-                          onTap: _hasApiError ? null : _togglePickupSearch,
-                        ),
-                        if (_showPickupSearch) ...[
-                          const SizedBox(height: 8),
-                          Container(
-                            height: 200,
-                            decoration: BoxDecoration(
-                              color: AppTheme.surface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppTheme.border),
-                            ),
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                      hintText: _hasApiError
-                                          ? 'Enter pickup address manually'
-                                          : 'Search for pickup location',
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.zero,
-                                    ),
-                                    onChanged: _hasApiError ? null : (query) => _searchPlaces(query, true),
-                                    enabled: !_hasApiError,
-                                  ),
-                                ),
-                                if (_isLoadingPickup)
-                                  const Expanded(
-                                    child: Center(child: CircularProgressIndicator()),
-                                  )
-                                else
-                                  Expanded(
-                                    child: ListView.builder(
-                                      itemCount: _pickupPredictions.length,
-                                      itemBuilder: (context, index) {
-                                        final prediction = _pickupPredictions[index];
-                                        return ListTile(
-                                          leading: const Icon(AppIcons.location, color: AppTheme.primary),
-                                          title: Text(prediction.mainText),
-                                          subtitle: Text(prediction.secondaryText),
-                                          onTap: () => _onPlaceSelected(prediction, true),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Dropoff Address Field with Places Search
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TextField(
-                          controller: _dropoffController,
-                          decoration: InputDecoration(
-                            labelText: 'Dropoff Address',
-                            prefixIcon: const Icon(AppIcons.location, color: AppTheme.error),
-                            suffixIcon: _hasApiError ? null : IconButton(
-                              icon: Icon(_showDropoffSearch ? Icons.close : AppIcons.search),
-                              onPressed: _toggleDropoffSearch,
-                            ),
-                          ),
-                          readOnly: _hasApiError ? false : true,
-                          onTap: _hasApiError ? null : _toggleDropoffSearch,
-                        ),
-                        if (_showDropoffSearch) ...[
-                          const SizedBox(height: 8),
-                          Container(
-                            height: 200,
-                            decoration: BoxDecoration(
-                              color: AppTheme.surface,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppTheme.border),
-                            ),
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                      hintText: _hasApiError
-                                          ? 'Enter dropoff address manually'
-                                          : 'Search for dropoff location',
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.zero,
-                                    ),
-                                    onChanged: _hasApiError ? null : (query) => _searchPlaces(query, false),
-                                    enabled: !_hasApiError,
-                                  ),
-                                ),
-                                if (_isLoadingDropoff)
-                                  const Expanded(
-                                    child: Center(child: CircularProgressIndicator()),
-                                  )
-                                else
-                                  Expanded(
-                                    child: ListView.builder(
-                                      itemCount: _dropoffPredictions.length,
-                                      itemBuilder: (context, index) {
-                                        final prediction = _dropoffPredictions[index];
-                                        return ListTile(
-                                          leading: const Icon(AppIcons.location, color: AppTheme.error),
-                                          title: Text(prediction.mainText),
-                                          subtitle: Text(prediction.secondaryText),
-                                          onTap: () => _onPlaceSelected(prediction, false),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    ModernButton(
-                      label: 'Confirm Addresses',
-                      onPressed: (_pickupLocation != null && _dropoffLocation != null)
-                          ? _confirmAddresses
-                          : null,
-                      icon: Icons.check,
-                      width: double.infinity,
                     ),
                   ],
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ],
       ),
     );
   }
 }
-

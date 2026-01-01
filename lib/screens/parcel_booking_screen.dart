@@ -5,6 +5,7 @@ import '../models/parcel.dart';
 import '../widgets/modern_button.dart';
 import '../widgets/app_text_field.dart';
 import '../theme/icons.dart';
+import '../models/address.dart';
 import 'address_selection_screen.dart';
 import 'payment_screen.dart';
 import 'login_screen.dart';
@@ -28,7 +29,7 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
   DeliveryType _deliveryType = DeliveryType.standard;
   bool _isUrgent = false;
   bool _showBatchingSuggestion = true;
-  bool _useMyDetails = false;
+  bool _useMyDetails = true;
   Map<String, dynamic>? _pickupLocation;
   Map<String, dynamic>? _dropoffLocation;
   double _estimatedCost = 15.00;
@@ -189,6 +190,47 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
         _senderNameController.text = user.name;
       }
     });
+
+    // Load default address if user is logged in and no pickup location is set
+    if (isLoggedIn && user != null && _pickupLocation == null) {
+      await _loadDefaultAddress();
+    }
+  }
+
+  Future<void> _loadDefaultAddress() async {
+    try {
+      // In a real app, this would load from backend API
+      // For now, we'll create a mock default address
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      // Mock default address (in real app, this would come from user's saved addresses)
+      final defaultAddress = Address(
+        id: 'default',
+        label: 'Home',
+        fullAddress: '123 Main St, San Francisco, CA 94102, USA',
+        street: '123 Main St',
+        city: 'San Francisco',
+        state: 'CA',
+        zipCode: '94102',
+        country: 'USA',
+        latitude: 37.7749,
+        longitude: -122.4194,
+        isDefault: true,
+        createdAt: DateTime.now(),
+      );
+
+      setState(() {
+        _pickupLocation = {
+          'address': defaultAddress.fullAddress,
+          'lat': defaultAddress.latitude,
+          'lng': defaultAddress.longitude,
+        };
+        _recipientAddressController.text = defaultAddress.fullAddress;
+      });
+    } catch (e) {
+      // Silently fail - user can still manually select address
+      debugPrint('Failed to load default address: $e');
+    }
   }
 
   @override
@@ -618,16 +660,14 @@ class _ParcelBookingScreenState extends State<ParcelBookingScreen> {
           children: [
             Icon(
               icon,
-              color:
-                  isSelected ? AppTheme.primary : AppTheme.textSecondary,
+              color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
               size: 24,
             ),
             const SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(
-                color:
-                    isSelected ? AppTheme.primary : AppTheme.textSecondary,
+                color: isSelected ? AppTheme.primary : AppTheme.textSecondary,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                 fontSize: 12,
               ),

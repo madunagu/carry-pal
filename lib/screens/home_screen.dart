@@ -7,13 +7,11 @@ import '../models/route.dart';
 import '../data/mock_data.dart';
 import '../widgets/parcel_card.dart';
 import '../widgets/modern_bottom_nav.dart';
-import '../widgets/creative_action_button.dart';
 import '../services/auth_service.dart';
 import 'parcel_booking_screen.dart';
 import 'parcel_details_screen.dart';
 import 'delivery_review_screen.dart';
 import 'route_preview_screen.dart';
-import 'profile_screen.dart';
 import 'driver_live_map_screen.dart';
 import 'pickup_timeline_screen.dart';
 import 'history_screen.dart';
@@ -68,31 +66,20 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: _selectedIndex == 0
           ? _buildHomeContent(isCustomer, isDriver)
-          : _selectedIndex == 1
-              ? _buildHistoryContent(isCustomer, isDriver)
-              : _buildProfileContent(),
+          : _buildHistoryContent(isCustomer, isDriver),
       bottomNavigationBar: ModernBottomNav(
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
+        onFabPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ParcelBookingScreen(),
+            ),
+          );
+        },
         isCustomer: isCustomer,
       ),
-      floatingActionButton: isCustomer
-          ? Container(
-              margin: const EdgeInsets.only(bottom: 90), // Above the bottom nav
-              child: CreativeActionButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ParcelBookingScreen(),
-                    ),
-                  );
-                },
-                isExtended: true,
-              ),
-            )
-          : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 
@@ -105,24 +92,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return const SizedBox();
   }
 
-  Widget _buildProfileContent() {
-    if (!_isLoggedIn) {
-      // Redirect to create delivery for non-logged in users
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const ParcelBookingScreen(),
-          ),
-        ).then((_) {
-          // After returning from parcel booking, redirect to login
-          Navigator.pushNamed(context, '/login');
-        });
-      });
-      return const SizedBox(); // Return empty while redirecting
-    }
-    return const ProfileScreen();
-  }
 
   Widget _buildCustomerHome() {
     final activeParcels = MockData.mockParcels

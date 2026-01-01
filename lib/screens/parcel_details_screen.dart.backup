@@ -1,0 +1,359 @@
+import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../theme/app_theme.dart';
+import '../models/parcel.dart';
+import '../widgets/status_badge.dart';
+import 'messages_screen.dart';
+
+class ParcelDetailsScreen extends StatefulWidget {
+  final Parcel parcel;
+
+  const ParcelDetailsScreen({super.key, required this.parcel});
+
+  @override
+  State<ParcelDetailsScreen> createState() => _ParcelDetailsScreenState();
+}
+
+class _ParcelDetailsScreenState extends State<ParcelDetailsScreen> {
+  GoogleMapController? _mapController;
+  Set<Polyline> _polylines = {};
+  Set<Marker> _markers = {};
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeMap();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _initializeMap() {
+    if (widget.parcel.latitude != null && widget.parcel.longitude != null) {
+      final location = LatLng(
+        widget.parcel.latitude!,
+        widget.parcel.longitude!,
+      );
+
+      setState(() {
+        _markers.add(
+          Marker(
+            markerId: const MarkerId('delivery_location'),
+            position: location,
+            icon:
+                BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+            infoWindow: InfoWindow(
+              title: widget.parcel.recipientAddress,
+            ),
+          ),
+        );
+
+        // Add route polyline if we have both pickup and dropoff
+        // For now, just show the delivery location
+      });
+    }
+  }
+
+  void _onMapCreated(GoogleMapController controller) {
+    _mapController = controller;
+    if (widget.parcel.latitude != null && widget.parcel.longitude != null) {
+      _mapController!.animateCamera(
+        CameraUpdate.newLatLngZoom(
+          LatLng(widget.parcel.latitude!, widget.parcel.longitude!),
+          15,
+        ),
+      );
+    }
+  }
+
+  Color _getStatusColor(ParcelStatus status) {
+    switch (status) {
+      case ParcelStatus.pending:
+        return AppTheme.statusPending;
+      case ParcelStatus.batched:
+        return AppTheme.statusBatched;
+      case ParcelStatus.inTransit:
+        return AppTheme.statusInTransit;
+      case ParcelStatus.delivered:
+        return AppTheme.statusDelivered;
+      case ParcelStatus.delayed:
+        return AppTheme.statusDelayed;
+      default:
+        return AppTheme.textSecondary;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: NestedScrollView(
+        controller: _scrollController,
+        headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+          return <Widget>[
+            SliverAppBar(
+              expandedHeight: MediaQuery.of(context).size.height * 0.5,
+              floating: false,
+              pinned: true,
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              flexibleSpace: FlexibleSpaceBar(
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Map Background
+                    GoogleMap(
+                      onMapCreated: _onMapCreated,
+                      initialCameraPosition: CameraPosition(
+                        target: widget.parcel.latitude != null &&
+                                widget.parcel.longitude != null
+                            ? LatLng(widget.parcel.latitude!, widget.parcel.longitude!)
+                            : const LatLng(37.7749, -122.4194),
+                        zoom: 15,
+                      ),
+                      markers: _markers,
+                      polylines: _polylines,
+                      myLocationEnabled: true,
+                      myLocationButtonEnabled: false,
+                      zoomControlsEnabled: false,
+                      mapToolbarEnabled: false,
+                    ),
+                    // Gradient overlay for better text readability when collapsed
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withOpacity(0.3),
+                            Colors.transparent,
+                            Colors.transparent,
+                            Colors.black.withOpacity(0.1),
+                          ],
+                          stops: const [0.0, 0.3, 0.7, 1.0],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              leading: Container(
+                margin: const EdgeInsets.all(8),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.black),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+              actions: [
+                Container(
+                  margin: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: IconButton(
+                    icon: const Icon(
+                      Icons.message_outlined,
+                      color: AppTheme.primary,
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChatScreen(
+                            driverName: widget.parcel.driverName ?? 'Mike Driver',
+                            driverImageUrl: widget.parcel.driverImageUrl,
+                            parcelId: widget.parcel.id,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+              title: Text(
+                'Parcel ${widget.parcel.id}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black26,
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ];
+        },
+        body: Container(
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(30),
+              topRight: Radius.circular(30),
+            ),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Status Badges
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 140, // Increased width
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 16, // Larger
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 16, // Larger
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimeline(BuildContext context) {
+    final statuses = [
+      if (widget.parcel.status.index >= ParcelStatus.pending.index)
+        _TimelineItem('Parcel Created',
+            DateTime.now().subtract(const Duration(hours: 2)), true),
+      if (widget.parcel.status.index >= ParcelStatus.batched.index)
+        _TimelineItem(
+            'Batched', DateTime.now().subtract(const Duration(hours: 1)), true),
+      if (widget.parcel.status.index >= ParcelStatus.pickedUp.index)
+        _TimelineItem('Picked Up',
+            DateTime.now().subtract(const Duration(minutes: 30)), true),
+      if (widget.parcel.status.index >= ParcelStatus.inTransit.index)
+        _TimelineItem('In Transit',
+            DateTime.now().subtract(const Duration(minutes: 15)), true),
+      if (widget.parcel.status == ParcelStatus.delivered)
+        _TimelineItem('Delivered', DateTime.now(), true),
+    ];
+
+    return Column(
+      children: statuses.asMap().entries.map((entry) {
+        final index = entry.key;
+        final item = entry.value;
+        final isLast = index == statuses.length - 1;
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                Container(
+                  width: 28, // Larger
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: item.isCompleted
+                        ? AppTheme.primary
+                        : AppTheme.border,
+                  ),
+                  child: item.isCompleted
+                      ? const Icon(
+                          Icons.check,
+                          size: 18, // Larger
+                          color: Colors.white,
+                        )
+                      : null,
+                ),
+                if (!isLast)
+                  Container(
+                    width: 3, // Thicker
+                    height: 50, // Longer
+                    color: item.isCompleted
+                        ? AppTheme.primary
+                        : AppTheme.border,
+                  ),
+              ],
+            ),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 0 : 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.label,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16, // Larger
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _formatDateTime(item.time),
+                      style: const TextStyle(
+                        color: AppTheme.textSecondary,
+                        fontSize: 14, // Larger
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      }).toList(),
+    );
+  }
+
+  String _formatDateTime(DateTime dateTime) {
+    return '${dateTime.day}/${dateTime.month}/${dateTime.year} ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class _TimelineItem {
+  final String label;
+  final DateTime time;
+  final bool isCompleted;
+
+  _TimelineItem(this.label, this.time, this.isCompleted);
+}

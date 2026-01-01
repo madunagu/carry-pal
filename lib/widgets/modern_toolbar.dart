@@ -1,5 +1,6 @@
 import 'package:carry_pall/screens/notifications_screen.dart';
 import 'package:carry_pall/screens/messages_screen.dart';
+import 'package:carry_pall/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../models/user.dart';
@@ -33,6 +34,15 @@ class ModernToolbar extends StatelessWidget implements PreferredSizeWidget {
                   imageUrl: currentUser!.avatarUrl,
                   name: currentUser!.name,
                   size: 50,
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ProfileScreen(),
+                      ),
+                    );
+                    checkAuthStatus();
+                  },
                 )
               : TextButton.icon(
                   onPressed: () async {

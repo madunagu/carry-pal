@@ -101,3 +101,4 @@ class AppIcons {
   static const IconData personLegacy = Icons.person;
   static const IconData historyLegacy = Icons.history;
 }
+

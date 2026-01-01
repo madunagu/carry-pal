@@ -1,25 +1,31 @@
-<svg width="320" height="180" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background gradient -->
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#B5A8FC;stop-opacity:0.08" />
-      <stop offset="100%" style="stop-color:#D4D0FF;stop-opacity:0.05" />
+    <linearGradient id="topGradient" x1="256" y1="100" x2="256" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EDD5B3"/>
+      <stop offset="1" stop-color="#DCC09B"/>
     </linearGradient>
-
-    <!-- Pattern for subtle texture -->
-    <pattern id="dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="10" cy="10" r="1" fill="#B5A8FC" opacity="0.1"/>
-    </pattern>
+    <linearGradient id="leftGradient" x1="128" y1="220" x2="128" y2="412" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C6A884"/>
+      <stop offset="1" stop-color="#A68966"/>
+    </linearGradient>
+    <linearGradient id="rightGradient" x1="384" y1="220" x2="384" y2="412" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B09270"/>
+      <stop offset="1" stop-color="#8E7253"/>
+    </linearGradient>
+    <filter id="dropShadow" x="0" y="0" width="512" height="512" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#000" flood-opacity="0.15"/>
+    </filter>
   </defs>
 
-  <!-- Main background -->
-  <rect width="320" height="180" rx="20" fill="url(#bgGradient)"/>
+  <path d="M256 440c-80 0-140-10-140-20s60-20 140-20 140 10 140 20-60 20-140 20z" fill="#000" fill-opacity="0.1"/>
 
-  <!-- Subtle dot pattern overlay -->
-  <rect width="320" height="180" rx="20" fill="url(#dots)"/>
-
-  <!-- Decorative elements -->
-  <circle cx="280" cy="40" r="25" fill="#B5A8FC" opacity="0.1"/>
-  <circle cx="50" cy="140" r="18" fill="#9B8AF0" opacity="0.08"/>
-  <circle cx="290" cy="120" r="12" fill="#D4D0FF" opacity="0.12"/>
+  <g filter="url(#dropShadow)">
+    <path d="M256 220L64 124V316L256 412V220Z" fill="url(#leftGradient)"/>
+    
+    <path d="M256 220L448 124V316L256 412V220Z" fill="url(#rightGradient)"/>
+    
+    <path d="M256 28L64 124L256 220L448 124L256 28Z" fill="url(#topGradient)"/>
+    
+    <path d="M64 124L256 220M256 220L448 124" stroke="#BFA380" stroke-width="2"/>
+    <path d="M160 76L352 172" stroke="#D4B895" stroke-width="20" opacity="0.6"/> </g>
 </svg>

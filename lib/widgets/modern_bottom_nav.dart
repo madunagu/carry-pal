@@ -5,12 +5,14 @@ import '../theme/icons.dart';
 class ModernBottomNav extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTap;
+  final VoidCallback onFabPressed;
   final bool isCustomer;
 
   const ModernBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    required this.onFabPressed,
     required this.isCustomer,
   });
 
@@ -34,13 +36,63 @@ class ModernBottomNav extends StatelessWidget {
           width: 1,
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Stack(
         children: [
-          _buildNavItem(0, AppIcons.home, 'Home'),
-          _buildNavItem(1, isCustomer ? AppIcons.receipt : AppIcons.navigation,
-              isCustomer ? 'History' : 'Routes'),
-          _buildNavItem(2, AppIcons.profile, 'Profile'),
+          // Left navigation items
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.25,
+              child: _buildNavItem(0, AppIcons.home, 'Home'),
+            ),
+          ),
+
+          // Right navigation items
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.25,
+              child: _buildNavItem(1, isCustomer ? AppIcons.receipt : AppIcons.navigation,
+                  isCustomer ? 'History' : 'Routes'),
+            ),
+          ),
+
+          // Center FAB
+          Positioned(
+            left: MediaQuery.of(context).size.width * 0.25,
+            right: MediaQuery.of(context).size.width * 0.25,
+            top: -15,
+            bottom: 0,
+            child: Center(
+              child: GestureDetector(
+                onTap: onFabPressed,
+                child: Container(
+                  width: 65,
+                  height: 65,
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.primaryGradient,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.primary.withOpacity(0.3),
+                        blurRadius: 15,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    AppIcons.add,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

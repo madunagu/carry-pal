@@ -95,3 +95,4 @@ class _ModernSliderState extends State<ModernSlider> {
 }
 
 
+
